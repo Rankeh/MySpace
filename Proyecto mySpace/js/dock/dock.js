@@ -6,15 +6,15 @@
  * - Reordenar arrastrando, quitar arrastrando fuera (con "Deshacer"), menú contextual y diálogo de edición.
  * - Posición fija dentro de un Shadow DOM: nunca desplaza el contenido de la página.
  */
-import { h, clamp, uid, normalizeURL, hostOf, monogram } from '../core/dom.js?v=0.5.0';
-import { ICONS, APP_GLYPHS } from '../core/icons.js?v=0.5.0';
-import { renderThemedTile } from '../core/brand-icons.js?v=0.5.0';
-import { env, faviconURL, prefersReducedMotion } from '../core/env.js?v=0.5.0';
-import { settings } from '../core/settings.js?v=0.5.0';
-import { storage } from '../core/storage.js?v=0.5.0';
-import { loadApps, saveApps, subscribeApps, APP_MODES, APP_PRESETS, RUNTIME_KEY, EMPTY_RUNTIME, defaultSize } from './apps.js?v=0.5.0';
-import { launch, openInTab, windowAction, webRunning } from './launcher.js?v=0.5.0';
-import { WindowManager } from '../windows/window-manager.js?v=0.5.0';
+import { h, clamp, uid, normalizeURL, hostOf, monogram } from '../core/dom.js?v=0.6.0';
+import { ICONS, APP_GLYPHS } from '../core/icons.js?v=0.6.0';
+import { renderThemedTile } from '../core/brand-icons.js?v=0.6.0';
+import { env, faviconURL, prefersReducedMotion } from '../core/env.js?v=0.6.0';
+import { settings } from '../core/settings.js?v=0.6.0';
+import { storage } from '../core/storage.js?v=0.6.0';
+import { loadApps, saveApps, subscribeApps, APP_MODES, APP_PRESETS, RUNTIME_KEY, EMPTY_RUNTIME, defaultSize } from './apps.js?v=0.6.0';
+import { launch, openInTab, windowAction, webRunning } from './launcher.js?v=0.6.0';
+import { WindowManager } from '../windows/window-manager.js?v=0.6.0';
 
 const BASE = 46;           // tamaño base del icono (px)
 const RANGE = 150;         // radio de influencia de la ampliación (px)

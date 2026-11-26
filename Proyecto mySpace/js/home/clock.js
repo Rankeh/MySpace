@@ -2,8 +2,8 @@
  * Reloj dinámico, saludo y fecha.
  * Cada dígito se anima de forma independiente al cambiar (sin repintar todo el reloj).
  */
-import { h } from '../core/dom.js?v=0.5.0';
-import { settings } from '../core/settings.js?v=0.5.0';
+import { h } from '../core/dom.js?v=0.6.0';
+import { settings } from '../core/settings.js?v=0.6.0';
 
 const dateFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
 

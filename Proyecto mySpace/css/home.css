@@ -45,8 +45,11 @@ a {
     rgba(0, 0, 0, var(--dim, 0.18));
 }
 
+/* Modo claro: velo luminoso sobre el fondo (cualquier fondo se vuelve pastel y legible) */
 [data-theme="light"] .wallpaper::after {
-  background: rgba(255, 255, 255, calc(var(--dim, 0.18) * 0.6));
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 70%),
+    rgba(244, 245, 250, calc(0.5 + var(--dim, 0.18) * 0.6));
 }
 
 /* ---------- barra superior ---------- */
@@ -1340,4 +1343,86 @@ body:not(.is-loading) .card {
   .yt-author {
     display: none;
   }
+}
+
+/* ---------- v0.6: botón de tema y ajustes del modo claro ---------- */
+
+.top-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.theme-btn:hover {
+  transform: none;
+}
+
+.theme-btn.is-spinning svg {
+  animation: theme-spin 600ms var(--spring);
+}
+
+@keyframes theme-spin {
+  from { transform: rotate(-90deg) scale(0.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Transición suave de colores al cambiar de tema */
+.theme-anim,
+.theme-anim *,
+.theme-anim *::before,
+.theme-anim *::after {
+  transition: background-color 500ms var(--ease), color 500ms var(--ease), border-color 500ms var(--ease), box-shadow 500ms var(--ease) !important;
+}
+
+.theme-anim .wallpaper::after {
+  transition: background 600ms var(--ease) !important;
+}
+
+[data-theme="light"] .clock {
+  text-shadow: none;
+  font-weight: 200;
+}
+
+[data-theme="light"] .card-icon {
+  box-shadow: 0 4px 12px -5px color-mix(in srgb, var(--tint) 60%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+[data-theme="light"] .link {
+  background: rgba(255, 255, 255, 0.45);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+[data-theme="light"] .link:hover,
+[data-theme="light"] .link:focus-visible {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="light"] .link.is-empty {
+  background: transparent;
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+[data-theme="light"] .yt-empty {
+  background:
+    radial-gradient(80% 80% at 50% 0%, rgba(255, 59, 48, 0.12), transparent 70%),
+    rgba(255, 255, 255, 0.4);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .yt-btn.play {
+  color: #fff;
+  background: #1d1d1f;
+}
+
+[data-theme="light"] .yt-btn.play:hover {
+  background: #000;
+}
+
+[data-theme="light"] .yt-range::-webkit-slider-thumb,
+[data-theme="light"] .s-range::-webkit-slider-thumb {
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15), 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="light"] .links-wrap.can-next::after {
+  background: rgba(0, 0, 0, 0.3);
 }

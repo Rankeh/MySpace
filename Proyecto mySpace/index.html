@@ -6,18 +6,21 @@
   <meta name="color-scheme" content="dark light">
   <title>MySpace</title>
   <link rel="icon" href="assets/icons/icon-128.png">
-  <link rel="stylesheet" href="css/tokens.css?v=0.5.0">
-  <link rel="stylesheet" href="css/ui.css?v=0.5.0">
-  <link rel="stylesheet" href="css/home.css?v=0.5.0">
-  <link rel="stylesheet" href="css/settings.css?v=0.5.0">
-  <script type="module" src="js/main.js?v=0.5.0"></script>
+  <link rel="stylesheet" href="css/tokens.css?v=0.6.0">
+  <link rel="stylesheet" href="css/ui.css?v=0.6.0">
+  <link rel="stylesheet" href="css/home.css?v=0.6.0">
+  <link rel="stylesheet" href="css/settings.css?v=0.6.0">
+  <script type="module" src="js/main.js?v=0.6.0"></script>
 </head>
 <body class="is-loading">
   <div class="wallpaper" id="wallpaper" aria-hidden="true"></div>
 
   <header class="topbar">
     <a class="brand" href="./" aria-label="MySpace, inicio">My<span>Space</span></a>
-    <button class="round-btn glass" id="open-settings" type="button" aria-label="Configuración" aria-haspopup="dialog" aria-controls="settings"></button>
+    <div class="top-actions">
+      <button class="round-btn glass theme-btn" id="theme-toggle" type="button" aria-label="Cambiar a modo claro"></button>
+      <button class="round-btn glass" id="open-settings" type="button" aria-label="Configuración" aria-haspopup="dialog" aria-controls="settings"></button>
+    </div>
   </header>
 
   <main class="home">

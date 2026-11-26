@@ -1,8 +1,9 @@
 /**
  * Fondo, tema, acento y cristal de la página de inicio.
  */
-import { settings } from '../core/settings.js?v=0.5.0';
-import { storage } from '../core/storage.js?v=0.5.0';
+import { settings } from '../core/settings.js?v=0.6.0';
+import { ICONS } from '../core/icons.js?v=0.6.0';
+import { storage } from '../core/storage.js?v=0.6.0';
 
 /** Fondos predefinidos: degradados propios, ligeros (sin imágenes) y nítidos a cualquier resolución. */
 export const WALLPAPERS = {
@@ -90,6 +91,35 @@ export function compressImage(file, max = 2560, quality = 0.86) {
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Imagen no válida')); };
     img.src = url;
   });
+}
+
+/** Tema efectivo ahora mismo (resuelve "Automático"). */
+export function resolvedTheme(theme = settings.state.appearance.theme) {
+  if (theme !== 'auto') return theme;
+  return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+/** Botón sol/luna de la barra superior: alterna entre claro y oscuro. */
+export function initThemeToggle(btn) {
+  const paint = () => {
+    const dark = resolvedTheme() === 'dark';
+    btn.innerHTML = dark ? ICONS.sun : ICONS.moon;
+    const label = dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  };
+  btn.addEventListener('click', () => {
+    const next = resolvedTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.classList.add('theme-anim');
+    settings.set('appearance.theme', next, { immediate: true });
+    btn.classList.remove('is-spinning');
+    void btn.offsetWidth;
+    btn.classList.add('is-spinning');
+    setTimeout(() => document.documentElement.classList.remove('theme-anim'), 700);
+  });
+  paint();
+  settings.subscribe(paint);
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', paint);
 }
 
 export function initBackground() {

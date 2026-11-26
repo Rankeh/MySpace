@@ -1,13 +1,13 @@
 /**
  * MySpace · página de inicio (web y pestaña nueva de la extensión).
  */
-import { settings } from './core/settings.js?v=0.5.0';
-import { initBackground } from './home/background.js?v=0.5.0';
-import { initClock } from './home/clock.js?v=0.5.0';
-import { initSearch } from './home/search.js?v=0.5.0';
-import { initCards } from './home/cards.js?v=0.5.0';
-import { initSettingsPanel } from './home/settings-panel.js?v=0.5.0';
-import { mountDock } from './dock/mount.js?v=0.5.0';
+import { settings } from './core/settings.js?v=0.6.0';
+import { initBackground, initThemeToggle } from './home/background.js?v=0.6.0';
+import { initClock } from './home/clock.js?v=0.6.0';
+import { initSearch } from './home/search.js?v=0.6.0';
+import { initCards } from './home/cards.js?v=0.6.0';
+import { initSettingsPanel } from './home/settings-panel.js?v=0.6.0';
+import { mountDock } from './dock/mount.js?v=0.6.0';
 
 const $ = (id) => document.getElementById(id);
 
@@ -17,6 +17,7 @@ async function boot() {
   initClock({ clock: $('clock'), greeting: $('greeting'), date: $('date') });
   initSearch($('search'));
   initCards($('cards'));
+  initThemeToggle($('theme-toggle'));
   initSettingsPanel($('open-settings'), $('settings-root'));
 
   // Entrada escalonada cuando todo está listo (evita parpadeos).
