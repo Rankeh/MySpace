@@ -9,7 +9,7 @@
  *   size: { w, h }                     // tamaño inicial de la ventana
  * }
  */
-import { storage } from '../core/storage.js?v=0.4.1';
+import { storage } from '../core/storage.js?v=0.5.0';
 
 export const APP_MODES = {
   popup: { label: 'Ventana flotante', hint: 'Ventana compacta junto al Dock. Compatible con WhatsApp, Discord, Gmail…' },

@@ -1128,27 +1128,59 @@ body:not(.is-loading) .card {
   opacity: 1;
 }
 
-/* 4 enlaces: 2 × 2 · 5-6 enlaces: 3 × 2, en formato compacto */
-.links[data-count="4"],
-.links[data-count="5"],
-.links[data-count="6"] {
-  grid-auto-flow: row;
-  grid-auto-rows: minmax(0, 1fr);
-  gap: 8px;
+/* ---------- carrusel de enlaces ---------- */
+
+.links-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin: 0 -20px;           /* el carrusel llega hasta el borde de la tarjeta */
 }
 
-.links[data-count="4"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.links,
+.links[data-layout] {
+  --gap: 10px;
+  flex: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: calc((100% - (var(--cols, 3) - 1) * var(--gap)) / var(--cols, 3));
+  gap: var(--gap);
+  padding: 2px 20px 4px;
+  scroll-padding-inline: 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
 }
 
-.links[data-count="5"],
-.links[data-count="6"] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.links::-webkit-scrollbar {
+  display: none;
 }
 
-.links[data-count="4"] .link,
-.links[data-count="5"] .link,
-.links[data-count="6"] .link {
+.links > li {
+  scroll-snap-align: start;
+}
+
+.links.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
+.links.is-dragging .link {
+  pointer-events: none;
+}
+
+.links[data-layout="dense"] {
+  --gap: 8px;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.links[data-layout="dense"] .link {
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
@@ -1157,36 +1189,99 @@ body:not(.is-loading) .card {
   border-radius: 14px;
 }
 
-.links[data-count="4"] .link-ico,
-.links[data-count="5"] .link-ico,
-.links[data-count="6"] .link-ico {
+.links[data-layout="dense"] .link-ico {
   width: 32px;
   height: 32px;
   flex: none;
   border-radius: 9px;
 }
 
-.links[data-count="4"] .link-text strong,
-.links[data-count="5"] .link-text strong,
-.links[data-count="6"] .link-text strong {
+.links[data-layout="dense"] .link-ico.is-tile .app-tile {
+  border-radius: 9px;
+}
+
+.links[data-layout="dense"] .link-text strong {
   font-size: 13.5px;
 }
 
-.links[data-count="5"] .link-text small,
-.links[data-count="6"] .link-text small {
+.links[data-layout="dense"] .link-text small {
   font-size: 11px;
 }
 
-.links[data-count="4"] .link-arrow,
-.links[data-count="5"] .link-arrow,
-.links[data-count="6"] .link-arrow {
-  top: 8px;
-  right: 8px;
+.links[data-layout="dense"] .link-arrow {
+  display: none;
 }
 
-.links[data-count="5"] .link-arrow,
-.links[data-count="6"] .link-arrow {
-  display: none;
+.links[data-layout="dense"] .link:hover,
+.links[data-layout="dense"] .link:focus-visible {
+  transform: none;
+}
+
+/* Flechas laterales (aparecen al pasar el ratón si hay más enlaces) */
+.links-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease), transform 260ms var(--spring);
+}
+
+.links-nav svg {
+  width: 15px;
+  height: 15px;
+}
+
+.links-nav.prev {
+  left: 8px;
+  transform: translate(-4px, -50%) rotate(180deg);
+}
+
+.links-nav.next {
+  right: 8px;
+  transform: translate(4px, -50%);
+}
+
+.links-wrap.can-prev:hover .links-nav.prev,
+.links-wrap.can-next:hover .links-nav.next {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.links-wrap.can-prev:hover .links-nav.prev {
+  transform: translate(0, -50%) rotate(180deg);
+}
+
+.links-wrap.can-next:hover .links-nav.next {
+  transform: translate(0, -50%);
+}
+
+.links-nav:hover {
+  background: var(--fill-active);
+}
+
+/* Indicador sutil de que hay más contenido a la derecha */
+.links-wrap.can-next::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  bottom: -2px;
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--text-3);
+  opacity: 0.6;
 }
 
 /* Diálogo "Añadir enlace" */
