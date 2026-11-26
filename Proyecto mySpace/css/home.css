@@ -1426,3 +1426,91 @@ body:not(.is-loading) .card {
 [data-theme="light"] .links-wrap.can-next::after {
   background: rgba(0, 0, 0, 0.3);
 }
+
+/* ---------- v0.7.1: mosaicos siempre enteros (sin trozos de los vecinos ni bordes recortados) ---------- */
+
+.links-wrap {
+  margin: 0;
+}
+
+.links,
+.links[data-layout] {
+  padding: 3px 0 6px;
+  scroll-padding-inline: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.links > li {
+  scroll-snap-stop: always;
+}
+
+.links-nav.prev {
+  left: -15px;
+}
+
+.links-nav.next {
+  right: -15px;
+}
+
+.links-wrap.can-next::after {
+  right: 0;
+  bottom: -6px;
+}
+
+/* El nombre completo aparece al pasar el ratón si no cabe */
+.link-text strong {
+  display: block;
+}
+
+/* Los mosaicos se adaptan a la altura disponible de la tarjeta */
+.links-wrap {
+  container-type: size;
+}
+
+.links[data-layout="wide"] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.links > li {
+  min-height: 0;
+}
+
+@container (max-height: 124px) {
+  .links[data-layout="wide"] .link {
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .links[data-layout="wide"] .link-ico {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  .links[data-layout="wide"] .link-ico.is-tile .app-tile {
+    border-radius: 9px;
+  }
+
+  .links[data-layout="wide"] .link-arrow {
+    top: 10px;
+    right: 10px;
+  }
+
+  .links[data-layout="wide"] .link-text strong {
+    font-size: 14px;
+  }
+}
+
+@container (max-height: 92px) {
+  .links[data-layout="wide"] .link {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .links[data-layout="wide"] .link-arrow {
+    display: none;
+  }
+}
