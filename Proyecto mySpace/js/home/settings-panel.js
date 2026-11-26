@@ -1,13 +1,13 @@
 /**
  * Panel de configuración (hoja lateral de cristal).
  */
-import { h } from '../core/dom.js';
-import { ICONS } from '../core/icons.js';
-import { env } from '../core/env.js';
-import { settings, DEFAULT_SETTINGS } from '../core/settings.js';
-import { storage } from '../core/storage.js';
-import { resetApps, loadApps, saveApps } from '../dock/apps.js';
-import { WALLPAPERS, UPLOAD_KEY, compressImage } from './background.js';
+import { h } from '../core/dom.js?v=0.4.1';
+import { ICONS } from '../core/icons.js?v=0.4.1';
+import { env } from '../core/env.js?v=0.4.1';
+import { settings, DEFAULT_SETTINGS } from '../core/settings.js?v=0.4.1';
+import { storage } from '../core/storage.js?v=0.4.1';
+import { resetApps, loadApps, saveApps } from '../dock/apps.js?v=0.4.1';
+import { WALLPAPERS, UPLOAD_KEY, compressImage } from './background.js?v=0.4.1';
 
 /** Suscripciones activas del panel abierto (se liberan al cerrarlo). */
 let subs = [];

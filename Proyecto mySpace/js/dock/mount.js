@@ -5,13 +5,13 @@
  * Se aísla en un Shadow DOM con `position: fixed`: los estilos de la web anfitriona no lo
  * afectan y el Dock nunca desplaza su contenido.
  */
-import { env, assetURL } from '../core/env.js';
-import { settings } from '../core/settings.js';
-import { Dock } from './dock.js';
+import { env, assetURL } from '../core/env.js?v=0.4.1';
+import { settings } from '../core/settings.js?v=0.4.1';
+import { Dock } from './dock.js?v=0.4.1';
 
 const TAG = 'myspace-dock';
 
-const STYLES = ['css/tokens.css', 'css/ui.css', 'css/dock.css', 'css/windows.css'];
+const STYLES = ['css/tokens.css?v=0.4.1', 'css/ui.css?v=0.4.1', 'css/dock.css?v=0.4.1', 'css/windows.css?v=0.4.1'];
 let sheetsPromise = null;
 
 /**

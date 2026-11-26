@@ -10,8 +10,8 @@
  * Nunca se incrusta ni se automatiza WhatsApp Web: se abre el sitio oficial en su propia ventana,
  * que es el mecanismo compatible con sus políticas (X-Frame-Options / CSP frame-ancestors).
  */
-import { env } from '../core/env.js';
-import { defaultSize } from './apps.js';
+import { env } from '../core/env.js?v=0.4.1';
+import { defaultSize } from './apps.js?v=0.4.1';
 
 const webWindows = new Map(); // appId -> Window (solo modo web)
 
@@ -36,7 +36,7 @@ export function sendToBackground(message) {
 
 /**
  * @param {object} app
- * @param {{ rect?: DOMRect, wm?: import('../windows/window-manager.js').WindowManager, mode?: string }} opts
+ * @param {{ rect?: DOMRect, wm?: import('../windows/window-manager.js?v=0.4.1').WindowManager, mode?: string }} opts
  */
 export async function launch(app, { rect, wm, mode } = {}) {
   const m = mode || app.mode || 'popup';

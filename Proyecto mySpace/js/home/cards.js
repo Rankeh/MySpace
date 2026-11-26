@@ -2,13 +2,13 @@
  * Tarjetas de acceso (DAM, Pokémon TCG, Herramientas) + tarjeta de YouTube.
  * Los enlaces son editables desde el lápiz de cada tarjeta.
  */
-import { h, normalizeURL, hostOf, monogram } from '../core/dom.js';
-import { ICONS } from '../core/icons.js';
-import { faviconURL } from '../core/env.js';
-import { renderThemedTile } from '../core/brand-icons.js';
-import { settings } from '../core/settings.js';
-import { openDialog } from './dialog.js';
-import { createYouTubeCard } from './youtube.js';
+import { h, normalizeURL, hostOf, monogram } from '../core/dom.js?v=0.4.1';
+import { ICONS } from '../core/icons.js?v=0.4.1';
+import { faviconURL } from '../core/env.js?v=0.4.1';
+import { renderThemedTile } from '../core/brand-icons.js?v=0.4.1';
+import { settings } from '../core/settings.js?v=0.4.1';
+import { openDialog } from './dialog.js?v=0.4.1';
+import { createYouTubeCard } from './youtube.js?v=0.4.1';
 
 export const MAX_LINKS = 6;
 
