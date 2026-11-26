@@ -10,8 +10,8 @@
  *     Es información que el propio sitio publica; no se inyecta código en WhatsApp Web ni se
  *     usan APIs no oficiales.
  */
-import { DEFAULT_APPS, matchesApp, unreadFromTitle } from '../dock/apps.js?v=0.8.0';
-import { getDoc, applyDoc, setStatus, SYNC_PORT } from '../core/sync.js?v=0.8.0';
+import { DEFAULT_APPS, matchesApp, unreadFromTitle, windowProfile } from '../dock/apps.js?v=0.8.1';
+import { getDoc, applyDoc, setStatus, SYNC_PORT } from '../core/sync.js?v=0.8.1';
 
 const K = {
   apps: 'myspace.dock.apps',
@@ -61,12 +61,12 @@ async function openApp(app, mode = app.mode, anchor) {
   }
 
   const saved = ((await chrome.storage.local.get(K.bounds))[K.bounds] || {})[app.id];
-  const size = app.size || { w: 960, h: 720 };
+  const { size, zoom, minW } = windowProfile(app, mode);
   const opts = {
     url: app.url,
     type: 'popup',
     focused: true,
-    width: saved?.width ?? size.w,
+    width: Math.max(saved?.width ?? size.w, minW),
     height: saved?.height ?? size.h,
   };
   const pos = saved || anchor;
@@ -80,7 +80,30 @@ async function openApp(app, mode = app.mode, anchor) {
     win = await chrome.windows.create(opts);
   }
   await setPopups({ ...(await getPopups()), [app.id]: win.id });
+  if (zoom !== 1) await zoomPopup(win, zoom);
   return { ok: true };
+}
+
+/**
+ * Zoom solo para la pestaña de la ventana de la app (no cambia el sitio en otras pestañas).
+ * Se aplica al terminar de cargar: al navegar desde la pestaña en blanco Chrome lo reinicia.
+ */
+async function zoomPopup(win, zoom) {
+  const tabId = win.tabs?.[0]?.id ?? (await chrome.tabs.query({ windowId: win.id }))[0]?.id;
+  if (tabId == null) return;
+  try {
+    await chrome.tabs.setZoomSettings(tabId, { mode: 'automatic', scope: 'per-tab' });
+    if ((await chrome.tabs.getZoom(tabId)) !== zoom) await chrome.tabs.setZoom(tabId, zoom);
+  } catch { /* pestaña cerrada o aún sin cargar */ }
+}
+
+async function zoomIfAppPopup(tab) {
+  const popups = await getPopups();
+  const appId = Object.keys(popups).find((k) => popups[k] === tab.windowId);
+  if (!appId) return;
+  const app = (await getApps()).find((a) => a.id === appId);
+  const { zoom } = app ? windowProfile(app, 'popup') : { zoom: 1 };
+  if (zoom !== 1) await zoomPopup({ tabs: [tab] }, zoom);
 }
 
 async function openTab(app) {
@@ -244,7 +267,8 @@ chrome.windows.onBoundsChanged.addListener(async (win) => {
   await chrome.storage.local.set({ [K.bounds]: all });
 });
 
-chrome.tabs.onUpdated.addListener((_id, change) => {
+chrome.tabs.onUpdated.addListener((_id, change, tab) => {
+  if (change.status === 'complete') zoomIfAppPopup(tab);
   if ('title' in change || 'url' in change || change.status === 'complete') scheduleRefresh();
 });
 chrome.tabs.onRemoved.addListener(() => scheduleRefresh());

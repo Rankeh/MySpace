@@ -147,9 +147,17 @@ function sessionFor(appId) {
   return ses;
 }
 
+/** Igual que windowProfile() de js/dock/apps.js: WhatsApp necesita ~800 px CSS para lista + chat. */
+const WINDOW_PROFILES = { 'web.whatsapp.com': { w: 720, zoom: 0.8, minW: 660 } };
+function profileFor(app) {
+  let host = '';
+  try { host = new URL(app.url).hostname; } catch {}
+  return WINDOW_PROFILES[host] || { w: 0, zoom: 1, minW: 320 };
+}
+
 function defaultBounds(app, anchor) {
   const wa = screen.getPrimaryDisplay().workArea;
-  const width = Math.min(app.size?.w || 480, wa.width - 40);
+  const width = Math.min(Math.max(app.size?.w || 480, profileFor(app).w), wa.width - 40);
   const height = Math.min(app.size?.h || 760, wa.height - 40);
   return {
     width, height,
@@ -170,11 +178,13 @@ function openApp(app, mode = app.mode, anchor) {
     return { ok: true, reused: true };
   }
 
-  const bounds = store.bounds[app.id] || defaultBounds(app, anchor);
+  const profile = profileFor(app);
+  const bounds = { ...(store.bounds[app.id] || defaultBounds(app, anchor)) };
+  bounds.width = Math.max(bounds.width, profile.minW); // tamaños guardados de versiones anteriores
   const pinned = !!store.pinned[app.id];
   const win = new BrowserWindow({
     ...bounds,
-    minWidth: 320, minHeight: 260,
+    minWidth: profile.minW, minHeight: 260,
     frame: false, show: false, title: app.name, icon: ICON,
     backgroundColor: '#1c1c22', alwaysOnTop: pinned,
     webPreferences: { preload: path.join(__dirname, 'frame-preload.js'), contextIsolation: true, sandbox: true },
@@ -199,6 +209,7 @@ function openApp(app, mode = app.mode, anchor) {
   win.on('unmaximize', layout);
 
   const wc = view.webContents;
+  if (profile.zoom !== 1) wc.on('did-finish-load', () => wc.setZoomFactor(profile.zoom));
   wc.loadURL(app.url);
   // Enlaces a otros sitios: navegador predeterminado (nunca ventanas sin control dentro de la app).
   wc.setWindowOpenHandler(({ url }) => {

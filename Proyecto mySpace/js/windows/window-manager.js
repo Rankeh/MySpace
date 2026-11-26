@@ -7,9 +7,9 @@
  * - Solo sirve para sitios que permiten ser incrustados. WhatsApp, Discord, Gmail o Spotify
  *   lo prohíben (X-Frame-Options / frame-ancestors) y por eso usan ventanas popup reales.
  */
-import { h, clamp } from '../core/dom.js?v=0.8.0';
-import { ICONS } from '../core/icons.js?v=0.8.0';
-import { storage } from '../core/storage.js?v=0.8.0';
+import { h, clamp } from '../core/dom.js?v=0.8.1';
+import { ICONS } from '../core/icons.js?v=0.8.1';
+import { storage } from '../core/storage.js?v=0.8.1';
 
 const KEY = 'windows';
 const MIN_W = 300;

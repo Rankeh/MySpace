@@ -9,7 +9,7 @@
  *   size: { w, h }                     // tamaño inicial de la ventana
  * }
  */
-import { storage } from '../core/storage.js?v=0.8.0';
+import { storage } from '../core/storage.js?v=0.8.1';
 
 export const APP_MODES = {
   popup: { label: 'Ventana flotante', hint: 'Ventana compacta junto al Dock. Compatible con WhatsApp, Discord, Gmail…' },
@@ -18,7 +18,7 @@ export const APP_MODES = {
 };
 
 export const DEFAULT_APPS = Object.freeze([
-  { id: 'whatsapp', name: 'WhatsApp', url: 'https://web.whatsapp.com/', mode: 'popup', icon: { type: 'builtin', key: 'whatsapp' }, size: { w: 480, h: 760 } },
+  { id: 'whatsapp', name: 'WhatsApp', url: 'https://web.whatsapp.com/', mode: 'popup', icon: { type: 'builtin', key: 'whatsapp' }, size: { w: 720, h: 780 } },
   { id: 'spotify', name: 'Spotify', url: 'https://open.spotify.com/', mode: 'popup', icon: { type: 'builtin', key: 'spotify' }, size: { w: 860, h: 720 } },
   { id: 'discord', name: 'Discord', url: 'https://discord.com/app', mode: 'popup', icon: { type: 'builtin', key: 'discord' }, size: { w: 1040, h: 740 } },
   { id: 'gmail', name: 'Gmail', url: 'https://mail.google.com/mail/u/0/#inbox', mode: 'popup', icon: { type: 'builtin', key: 'gmail' }, size: { w: 980, h: 740 } },
@@ -56,6 +56,27 @@ export function subscribeApps(cb) {
 
 export function resetApps() {
   return storage.set(KEY, clone(DEFAULT_APPS));
+}
+
+/**
+ * Ajustes de ventana para sitios que no caben en una ventana compacta.
+ * WhatsApp Web necesita ~800 px CSS de ancho para mostrar la lista de chats y la
+ * conversación a la vez; con zoom 0,8 eso cabe en una ventana de ~700 px.
+ * (El zoom es solo de esa pestaña/ventana: no afecta a WhatsApp abierto en otras pestañas.)
+ */
+const WINDOW_PROFILES = [
+  { host: 'web.whatsapp.com', size: { w: 720, h: 780 }, zoom: 0.8, minW: 660, webSize: { w: 900, h: 780 } },
+];
+
+/** { size, zoom, minW, webSize } para la app (también corrige apps guardadas con tamaños antiguos). */
+export function windowProfile(app, mode = app.mode) {
+  let host = '';
+  try { host = new URL(app.url).hostname; } catch {}
+  const p = WINDOW_PROFILES.find((x) => x.host === host);
+  const base = app.size || defaultSize(mode);
+  if (!p) return { size: base, zoom: 1, minW: 0, webSize: base };
+  const size = { w: Math.max(base.w, p.size.w), h: base.h || p.size.h };
+  return { size, zoom: p.zoom, minW: p.minW, webSize: { w: Math.max(base.w, p.webSize.w), h: size.h } };
 }
 
 export function defaultSize(mode) {

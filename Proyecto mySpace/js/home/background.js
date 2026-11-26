@@ -1,9 +1,9 @@
 /**
  * Fondo, tema, acento y cristal de la página de inicio.
  */
-import { settings } from '../core/settings.js?v=0.8.0';
-import { ICONS } from '../core/icons.js?v=0.8.0';
-import { storage } from '../core/storage.js?v=0.8.0';
+import { settings } from '../core/settings.js?v=0.8.1';
+import { ICONS } from '../core/icons.js?v=0.8.1';
+import { storage } from '../core/storage.js?v=0.8.1';
 
 /** Fondos predefinidos: degradados propios, ligeros (sin imágenes) y nítidos a cualquier resolución. */
 export const WALLPAPERS = {

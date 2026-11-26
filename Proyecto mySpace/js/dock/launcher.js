@@ -10,8 +10,8 @@
  * Nunca se incrusta ni se automatiza WhatsApp Web: se abre el sitio oficial en su propia ventana,
  * que es el mecanismo compatible con sus políticas (X-Frame-Options / CSP frame-ancestors).
  */
-import { env } from '../core/env.js?v=0.8.0';
-import { defaultSize } from './apps.js?v=0.8.0';
+import { env } from '../core/env.js?v=0.8.1';
+import { windowProfile } from './apps.js?v=0.8.1';
 
 const webWindows = new Map(); // appId -> Window (solo modo web)
 
@@ -52,14 +52,16 @@ export const managed = () => env.hasChrome || env.kind === 'desktop' || viaExten
 
 /**
  * @param {object} app
- * @param {{ rect?: DOMRect, wm?: import('../windows/window-manager.js?v=0.8.0').WindowManager, mode?: string }} opts
+ * @param {{ rect?: DOMRect, wm?: import('../windows/window-manager.js?v=0.8.1').WindowManager, mode?: string }} opts
  */
 export async function launch(app, { rect, wm, mode } = {}) {
   const m = mode || app.mode || 'popup';
   // En el escritorio los paneles integrados también son ventanas independientes.
   if (m === 'embed' && wm && env.kind !== 'desktop') return wm.toggle(app);
 
-  const size = app.size || defaultSize(m);
+  const profile = windowProfile(app, m);
+  // Sin extensión no se puede ajustar el zoom de la ventana: se abre más ancha.
+  const size = managed() ? profile.size : profile.webSize;
   const anchor = anchorNextTo(rect, size);
 
   if (managed()) {
