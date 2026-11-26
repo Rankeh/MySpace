@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>MySpace</title>
+  <link rel="stylesheet" href="../../css/tokens.css?v=0.7.0">
+  <link rel="stylesheet" href="../../css/ui.css?v=0.7.0">
+  <link rel="stylesheet" href="titlebar.css?v=0.7.0">
+  <script type="module" src="titlebar.js?v=0.7.0"></script>
+</head>
+<body>
+  <header class="bar" id="bar">
+    <div class="lights">
+      <button class="light close" data-act="close" aria-label="Cerrar" title="Cerrar"></button>
+      <button class="light min" data-act="minimize" aria-label="Minimizar" title="Minimizar"></button>
+      <button class="light max" data-act="maximize" aria-label="Ampliar" title="Ampliar"></button>
+    </div>
+    <div class="title"><span class="ico" id="ico"></span><span id="name"></span><span class="badge" id="badge" hidden></span></div>
+    <div class="tools">
+      <button class="tool" data-act="reload" aria-label="Recargar" title="Recargar" id="reload"></button>
+      <button class="tool" data-act="browser" aria-label="Abrir en el navegador" title="Abrir en el navegador" id="browser"></button>
+      <button class="tool" data-act="pin" aria-label="Mantener encima" title="Mantener encima de las demás ventanas" id="pin"></button>
+    </div>
+  </header>
+</body>
+</html>

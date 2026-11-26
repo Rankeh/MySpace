@@ -259,3 +259,23 @@
     animation: none;
   }
 }
+
+/* MySpace Desktop: la ventana del Dock es transparente; sin velo oscuro tras los diálogos */
+:host([data-env="desktop"]) .ms-backdrop {
+  background: transparent;
+}
+
+/* En el escritorio el cristal no puede desenfocar otras apps: superficie algo más opaca */
+:host([data-env="desktop"]:not([data-theme="light"])) .dock-shelf {
+  background: rgba(30, 30, 36, 0.86);
+}
+
+:host([data-env="desktop"][data-theme="light"]) .dock-shelf {
+  background: rgba(246, 246, 250, 0.9);
+}
+
+:host([data-env="desktop"]) .ms-menu,
+:host([data-env="desktop"]) .ms-dialog,
+:host([data-env="desktop"]) .dock-label {
+  background: var(--glass-bg-strong);
+}

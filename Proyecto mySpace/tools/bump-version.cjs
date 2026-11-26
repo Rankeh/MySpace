@@ -16,10 +16,13 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`Versión no válida: ${ve
 manifest.version = version;
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 
-// Rutas relativas a .js/.css entre comillas: './x.js', '../core/y.js', 'js/dock/mount.js', "css/home.css"
-const re = /(['"`])((?:\.\.?\/|js\/|css\/)[^'"`?\s]+\.(?:js|css))(?:\?v=[\w.-]*)?\1/g;
+// Rutas relativas a .js/.css entre comillas: './x.js', '../core/y.js', 'js/dock/mount.js', "css/home.css", "dock.js"
+const re = /(['"`])((?:\.\.?\/|js\/|css\/)[^'"`?\s]+\.(?:js|css)|(?:dock|titlebar)\.(?:js|css))(?:\?v=[\w.-]*)?\1/g;
 
 const files = ['index.html'];
+for (const f of fs.readdirSync(path.join(root, 'desktop', 'renderer'))) {
+  if (/\.(js|html)$/.test(f)) files.push(path.join('desktop', 'renderer', f));
+}
 (function walk(dir) {
   for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
     const rel = path.join(dir, entry.name);

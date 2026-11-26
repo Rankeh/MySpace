@@ -39,6 +39,7 @@ export async function mountDock({ peek = false } = {}) {
   const host = document.createElement(TAG);
   // Estilos mínimos en línea: el host no ocupa espacio ni recibe estilos de la página.
   host.style.cssText = 'all: initial; position: fixed; inset: 0 auto auto 0; width: 0; height: 0; z-index: 2147483646;';
+  host.dataset.env = env.kind;
   const shadow = host.attachShadow({ mode: 'open' });
   (document.body || document.documentElement).append(host);
 

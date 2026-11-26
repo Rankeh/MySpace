@@ -24,6 +24,8 @@ async function boot() {
   requestAnimationFrame(() => document.body.classList.remove('is-loading'));
 
   // El Dock se monta después para no retrasar el primer pintado.
+  // En MySpace Desktop el Dock es global (fuera de esta ventana).
+  if (window.myspaceDesktop) return;
   const peeked = sessionStorage.getItem('myspace.peeked');
   mountDock({ peek: !peeked }).then(() => sessionStorage.setItem('myspace.peeked', '1'));
 }

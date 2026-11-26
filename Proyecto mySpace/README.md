@@ -8,7 +8,7 @@ Un único código sirve para dos fases:
 | --- | --- | --- |
 | 1 · **MySpace Web** | `index.html` servido como página (HTML, CSS y JS sin dependencias) | ✅ |
 | 2 · **MySpace Extension** | La misma carpeta cargada como extensión de Chrome (Manifest V3): pestaña nueva + Dock en todas las webs | ✅ |
-| 3 · **MySpace Desktop** | Electron + Node.js: Dock global y ventanas independientes del navegador | Diseñada ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#fase-3--myspace-desktop-electron)) |
+| 3 · **MySpace Desktop** | App de Windows (Electron): Dock global y apps en ventanas flotantes que se pueden fijar encima | ✅ ([desktop/README.md](desktop/README.md)) |
 
 ## Funciones
 
@@ -68,7 +68,8 @@ WhatsApp Web (como Discord, Gmail o Spotify) prohíbe mostrarse dentro de otras 
 - La "ventana flotante" es el sitio oficial abierto en su propia ventana del navegador (`chrome.windows` tipo popup en la extensión, `window.open` en la versión web). Mantienes la sesión, el cifrado y las notificaciones nativas de WhatsApp.
 - Los pendientes se obtienen del título que el propio sitio publica; para ello la extensión pide el permiso `tabs`.
 - El modo **Panel integrado** existe solo para sitios que permiten incrustarse.
-- Chrome no permite que una ventana de extensión esté *siempre encima* de las demás; eso llegará con la Fase 3 (Electron).
+- Chrome no permite que una ventana de extensión esté *siempre encima* de las demás ni quitarle la barra del navegador. Para eso está **MySpace Desktop**: WhatsApp en una ventana flotante propia, sin marco del navegador y fijable encima.
+- Con la extensión instalada, la versión web también abre las apps a través de ella (ventana compacta, reutilizable y con contador).
 
 ## Estructura
 

@@ -56,7 +56,8 @@ export const managed = () => env.hasChrome || env.kind === 'desktop' || viaExten
  */
 export async function launch(app, { rect, wm, mode } = {}) {
   const m = mode || app.mode || 'popup';
-  if (m === 'embed' && wm) return wm.toggle(app);
+  // En el escritorio los paneles integrados también son ventanas independientes.
+  if (m === 'embed' && wm && env.kind !== 'desktop') return wm.toggle(app);
 
   const size = app.size || defaultSize(m);
   const anchor = anchorNextTo(rect, size);
