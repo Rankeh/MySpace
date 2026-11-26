@@ -8,6 +8,7 @@
  */
 import { h, clamp, uid, normalizeURL, hostOf, monogram } from '../core/dom.js';
 import { ICONS, APP_GLYPHS } from '../core/icons.js';
+import { renderThemedTile } from '../core/brand-icons.js';
 import { env, faviconURL, prefersReducedMotion } from '../core/env.js';
 import { settings } from '../core/settings.js';
 import { storage } from '../core/storage.js';
@@ -21,6 +22,8 @@ const EDGE = 10;           // distancia al borde que revela el Dock (px)
 const HIDE_DELAY = 380;    // ms antes de ocultarse al alejarse
 
 export function renderAppIcon(app) {
+  const style = settings.get('appearance.iconStyle') || 'unified';
+  if (style !== 'original' && app.icon?.type !== 'url') return renderThemedTile(app, style);
   const tile = h('span.app-tile');
   const glyph = app.icon?.type === 'builtin' && APP_GLYPHS[app.icon.key];
   if (glyph) {
@@ -154,6 +157,8 @@ export class Dock {
       host.style.setProperty('--accent', s.appearance.accent);
       host.style.setProperty('--blur', `${s.appearance.glass}px`);
     }
+    if (this.iconStyle !== undefined && this.iconStyle !== s.appearance.iconStyle) this.#render();
+    this.iconStyle = s.appearance.iconStyle;
     if (this.alwaysVisible) this.show(); else if (!this.forced) this.#scheduleHide(0);
   }
 

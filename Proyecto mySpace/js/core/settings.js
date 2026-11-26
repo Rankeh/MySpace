@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
     glass: 28,                // desenfoque en px
     wallpaper: { type: 'preset', value: 'aurora' }, // preset | url | upload
     dim: 18,                  // oscurecimiento del fondo (0-60 %)
+    iconStyle: 'unified',     // 'unified' | 'mono' | 'original'
   },
   general: {
     name: '',
@@ -55,7 +56,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
     },
   },
   youtube: {
-    queue: ['jfKfPfyJRdk'],
+    queue: [],
     index: 0,
     volume: 70,
     resume: {},               // videoId -> segundos

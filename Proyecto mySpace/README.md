@@ -16,7 +16,8 @@ Un único código sirve para dos fases:
 - Nombre arriba a la izquierda, configuración arriba a la derecha (también con <kbd>Ctrl</kbd>+<kbd>,</kbd>).
 - Reloj con dígitos animados, saludo según la hora, fecha y buscador de Google (<kbd>/</kbd> para enfocarlo; si escribes una URL, navega a ella).
 - Cuatro tarjetas idénticas en 2 × 2: **DAM**, **Pokémon TCG**, **Herramientas** y **YouTube**. Los enlaces se editan con el lápiz de cada tarjeta.
-- Reproductor de YouTube compacto: miniatura ligera hasta pulsar reproducir, controles propios, barra de progreso, volumen, cola de vídeos y reanudación donde lo dejaste.
+- Reproductor de YouTube compacto con campo **«Pega la URL del vídeo»** siempre visible (también acepta Ctrl+V o arrastrar un enlace): miniatura ligera hasta reproducir, controles propios, progreso, volumen, cola de vídeos, directos y reanudación donde lo dejaste.
+- **Iconos temáticos**: todas las webs y apps (tarjetas, Dock, ventanas) comparten el mismo estilo de icono. Tres estilos: *Unificados* (degradado con el tono de cada servicio), *Cristal* (monocromo) u *Originales* (favicons).
 - Fondos (6 degradados propios, imagen por URL o subida), tema claro/oscuro/automático, color de acento, intensidad del cristal y oscurecimiento del fondo.
 - Exportar/importar la configuración en JSON.
 

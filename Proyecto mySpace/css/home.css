@@ -957,3 +957,157 @@ body:not(.is-loading) .card {
     transition-delay: 0ms !important;
   }
 }
+
+/* ---------- v0.3: iconos temáticos, YouTube con URL en la cabecera y ajuste a la altura ---------- */
+
+.link-ico.is-tile {
+  background: none;
+  box-shadow: none;
+  border-radius: 11px;
+}
+
+.link-ico.is-tile .app-tile {
+  border-radius: 11px;
+}
+
+.grid {
+  grid-auto-rows: clamp(196px, calc(27vh - 14px), 296px);
+}
+
+.home {
+  padding-top: clamp(64px, 8.5vh, 104px);
+  padding-bottom: clamp(20px, 4vh, 56px);
+}
+
+.yt-card .card-head .yt-load {
+  flex: 0 1 280px;
+  min-width: 170px;
+  height: 36px;
+  margin-left: 8px;
+}
+
+.yt-card .card-titles {
+  flex: 0 1 auto;
+}
+
+.yt-card .card-head .card-titles + .yt-load {
+  margin-left: auto;
+}
+
+.yt-card .yt-open {
+  opacity: 1;
+}
+
+.yt-card:not(.is-empty) .yt-open:not([href]),
+.yt-card.is-empty .yt-open {
+  visibility: hidden;
+}
+
+.yt-side {
+  justify-content: center;
+  gap: 10px;
+}
+
+.yt-title {
+  -webkit-line-clamp: 2;
+}
+
+.yt-empty {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px;
+  text-align: center;
+  color: var(--text-2);
+  background:
+    radial-gradient(80% 80% at 50% 0%, rgba(255, 59, 48, 0.18), transparent 70%),
+    rgba(0, 0, 0, 0.35);
+  border: 1px dashed var(--separator);
+  border-radius: inherit;
+}
+
+.yt-empty strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.yt-empty small {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.yt-empty-ico svg {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 4px;
+  color: #ff453a;
+}
+
+.yt-card.is-empty .yt-empty {
+  display: grid;
+}
+
+.yt-card.is-empty .yt-bigplay,
+.yt-card.is-empty .yt-thumb,
+.yt-card.is-empty .yt-progress {
+  display: none;
+}
+
+.yt-card.is-empty .yt-stage {
+  background: transparent;
+  box-shadow: none;
+}
+
+.yt-card.is-live .yt-seek {
+  visibility: hidden;
+}
+
+.yt-card.is-live .yt-dur {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.yt-card.is-live .yt-progress {
+  grid-template-columns: auto;
+}
+
+.yt-card.is-live .yt-progress > :not(.yt-dur) {
+  display: none;
+}
+
+.yt-card.is-drop {
+  outline: 2px dashed var(--accent);
+  outline-offset: -6px;
+}
+
+.yt-error-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.yt-error .btn {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+@media (max-width: 560px) {
+  .yt-card .card-head {
+    flex-wrap: wrap;
+  }
+
+  .yt-card .card-head .yt-load {
+    order: 3;
+    flex: 1 1 100%;
+    margin: 4px 0 0;
+  }
+}

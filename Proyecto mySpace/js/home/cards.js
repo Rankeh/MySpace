@@ -5,6 +5,7 @@
 import { h, normalizeURL, hostOf, monogram } from '../core/dom.js';
 import { ICONS } from '../core/icons.js';
 import { faviconURL } from '../core/env.js';
+import { renderThemedTile } from '../core/brand-icons.js';
 import { settings } from '../core/settings.js';
 import { openDialog } from './dialog.js';
 import { createYouTubeCard } from './youtube.js';
@@ -16,6 +17,8 @@ const CARD_META = {
 };
 
 function favicon(link) {
+  const style = settings.state.appearance.iconStyle;
+  if (style !== 'original') return h('span.link-ico.is-tile', {}, renderThemedTile(link, style));
   const tile = h('span.link-ico');
   const src = link.url ? faviconURL(link.url, 64) : '';
   if (!src) { tile.append(monogram(link.label, 'sm')); return tile; }
@@ -108,9 +111,9 @@ export function initCards(container) {
     container.replaceChildren(...order, yt.el);
   };
   render();
-  let last = JSON.stringify([settings.state.cards, settings.state.general.newTab]);
+  let last = JSON.stringify([settings.state.cards, settings.state.general.newTab, settings.state.appearance.iconStyle]);
   settings.subscribe((s) => {
-    const next = JSON.stringify([s.cards, s.general.newTab]);
+    const next = JSON.stringify([s.cards, s.general.newTab, s.appearance.iconStyle]);
     if (next !== last) { last = next; render(); }
   });
 }

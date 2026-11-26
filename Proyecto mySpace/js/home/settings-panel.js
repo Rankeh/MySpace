@@ -161,6 +161,7 @@ export function initSettingsPanel(trigger, root) {
             slider('appearance.dim', 'Oscurecer fondo', 0, 60, ' %'),
             slider('appearance.glass', 'Desenfoque del cristal', 0, 60, ' px'),
             h('div.s-block', {}, h('p.s-label', {}, 'Color de acento'), accents),
+            segmented('appearance.iconStyle', 'Iconos de webs y apps', [['unified', 'Unificados'], ['mono', 'Cristal'], ['original', 'Originales']]),
           ),
           section('General',
             row('Nombre para el saludo', name),
