@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "MySpace",
+  "short_name": "MySpace",
+  "version": "0.2.0",
+  "description": "Tu espacio de trabajo personal: página de inicio premium y un Dock que te acompaña en todas las webs.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "MySpace",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png"
+    }
+  },
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "background": {
+    "service_worker": "js/extension/background.js",
+    "type": "module"
+  },
+  "permissions": ["storage", "tabs", "notifications", "favicon"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["js/extension/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["js/*", "css/*", "_favicon/*"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ],
+  "commands": {
+    "toggle-dock": {
+      "suggested_key": { "default": "Alt+Shift+D" },
+      "description": "Mostrar u ocultar el Dock"
+    }
+  }
+}

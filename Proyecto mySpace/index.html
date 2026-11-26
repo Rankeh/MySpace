@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>MySpace</title>
+  <link rel="icon" href="assets/icons/icon-128.png">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/ui.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/settings.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body class="is-loading">
+  <div class="wallpaper" id="wallpaper" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="MySpace, inicio">My<span>Space</span></a>
+    <button class="round-btn glass" id="open-settings" type="button" aria-label="Configuración" aria-haspopup="dialog" aria-controls="settings"></button>
+  </header>
+
+  <main class="home">
+    <section class="hero" aria-label="Hora y búsqueda">
+      <time class="clock" id="clock"></time>
+      <p class="greeting" id="greeting"></p>
+      <p class="date" id="date"></p>
+      <form class="search glass" id="search" role="search" action="https://www.google.com/search" method="get">
+        <span class="search-ico" aria-hidden="true"></span>
+        <input id="q" name="q" type="search" placeholder="Buscar en Google" autocomplete="off" spellcheck="false" aria-label="Buscar en Google">
+        <kbd aria-hidden="true">/</kbd>
+      </form>
+    </section>
+
+    <section class="grid" id="cards" aria-label="Accesos"></section>
+  </main>
+
+  <div id="settings-root"></div>
+</body>
+</html>

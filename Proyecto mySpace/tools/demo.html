@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Página de prueba</title>
+  <!-- Página de terceros simulada con una CSP estricta, para comprobar que el Dock de la extensión se integra sin romperla. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'">
+  <style>
+    body { margin: 0; font: 16px/1.6 Georgia, serif; background: #f4f1ea; color: #222; }
+    main { max-width: 760px; margin: 0 auto; padding: 64px 24px; }
+    h1 { font-size: 40px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Una web cualquiera</h1>
+    <p>Esta página simula un sitio de terceros con sus propios estilos y una política de seguridad de contenido estricta. El Dock de MySpace debe aparecer al acercar el cursor al borde izquierdo sin alterar el diseño de la página.</p>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,63 @@
+/**
+ * Punto de montaje del Dock. Lo usan tanto la página de inicio como el script de contenido
+ * de la extensión, para que el Dock sea idéntico en todas partes.
+ *
+ * Se aísla en un Shadow DOM con `position: fixed`: los estilos de la web anfitriona no lo
+ * afectan y el Dock nunca desplaza su contenido.
+ */
+import { env, assetURL } from '../core/env.js';
+import { settings } from '../core/settings.js';
+import { Dock } from './dock.js';
+
+const TAG = 'myspace-dock';
+
+const STYLES = ['css/tokens.css', 'css/ui.css', 'css/dock.css', 'css/windows.css'];
+let sheetsPromise = null;
+
+/**
+ * Hojas de estilo construibles (adoptedStyleSheets): no dependen de la CSP `style-src`
+ * de la web anfitriona y se comparten entre montajes.
+ */
+function loadStyles() {
+  sheetsPromise ??= Promise.all(STYLES.map(async (f) => {
+    const sheet = new CSSStyleSheet();
+    try {
+      const css = await (await fetch(assetURL(f))).text();
+      sheet.replaceSync(css.replace(/@import[^;]+;/g, ''));
+    } catch (err) {
+      console.warn('[MySpace] estilo no disponible', f, err);
+    }
+    return sheet;
+  }));
+  return sheetsPromise;
+}
+
+export async function mountDock({ peek = false } = {}) {
+  if (document.querySelector(TAG)) return null;
+  const host = document.createElement(TAG);
+  // Estilos mínimos en línea: el host no ocupa espacio ni recibe estilos de la página.
+  host.style.cssText = 'all: initial; position: fixed; inset: 0 auto auto 0; width: 0; height: 0; z-index: 2147483646;';
+  const shadow = host.attachShadow({ mode: 'open' });
+  (document.body || document.documentElement).append(host);
+
+  const [sheets] = await Promise.all([loadStyles(), settings.ready()]);
+  shadow.adoptedStyleSheets = sheets;
+  const dock = new Dock(shadow, { context: env.kind });
+  await dock.init();
+
+  // Atajo de teclado (comando de la extensión) para mostrar/ocultar el Dock.
+  if (env.hasChrome) {
+    chrome.runtime.onMessage.addListener((msg) => {
+      if (msg?.type === 'myspace:toggle-dock') dock.toggle();
+    });
+  }
+  if (peek) setTimeout(() => dock.peek(), 700);
+
+  return {
+    dock,
+    unmount() {
+      dock.closeOverlay();
+      host.remove();
+    },
+  };
+}
