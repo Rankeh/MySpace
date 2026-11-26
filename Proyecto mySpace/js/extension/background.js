@@ -10,7 +10,8 @@
  *     Es información que el propio sitio publica; no se inyecta código en WhatsApp Web ni se
  *     usan APIs no oficiales.
  */
-import { DEFAULT_APPS, matchesApp, unreadFromTitle } from '../dock/apps.js?v=0.7.1';
+import { DEFAULT_APPS, matchesApp, unreadFromTitle } from '../dock/apps.js?v=0.8.0';
+import { getDoc, applyDoc, setStatus, SYNC_PORT } from '../core/sync.js?v=0.8.0';
 
 const K = {
   apps: 'myspace.dock.apps',
@@ -167,6 +168,43 @@ function notify(app, n) {
   });
 }
 
+/* ---------------- sincronización con MySpace para Windows ---------------- */
+
+const DESKTOP_URL = `http://127.0.0.1:${SYNC_PORT}/sync`;
+let desktopOnline = null;
+let syncing = null;
+
+/** Intercambia el documento con la app de Windows (si está abierta en este PC). */
+async function syncDesktop() {
+  if (syncing) return syncing;
+  syncing = (async () => {
+    try {
+      const res = await fetch(DESKTOP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ doc: await getDoc() }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const { doc } = await res.json();
+      await applyDoc(doc);
+      desktopOnline = true;
+    } catch {
+      desktopOnline = false;
+    }
+    await setStatus({ extension: true, desktop: desktopOnline, last: Date.now() });
+  })().finally(() => { syncing = null; });
+  return syncing;
+}
+
+let syncTimer = null;
+function scheduleSync(delay = 600) {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(syncDesktop, delay);
+}
+
+chrome.alarms.create('myspace-sync', { periodInMinutes: 0.5 });
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'myspace-sync') syncDesktop(); });
+
 /* ---------------- eventos ---------------- */
 
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
@@ -175,6 +213,13 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     switch (msg.type) {
       case 'myspace:open': return openApp(msg.app, msg.mode, msg.anchor);
       case 'myspace:window': return windowAction(msg.appId, msg.action);
+      case 'myspace:sync': {
+        // Documento de la versión web: se fusiona y se devuelve el resultado.
+        if (await applyDoc(msg.doc)) scheduleSync(100);
+        return { doc: await getDoc(), desktop: desktopOnline };
+      }
+      case 'myspace:sync-get': return { doc: await getDoc(), desktop: desktopOnline };
+      case 'myspace:sync-now': await syncDesktop(); return { doc: await getDoc(), desktop: desktopOnline };
       default: return { ok: false };
     }
   };
@@ -206,7 +251,9 @@ chrome.tabs.onRemoved.addListener(() => scheduleRefresh());
 chrome.tabs.onCreated.addListener(() => scheduleRefresh());
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes[K.apps]) scheduleRefresh();
+  if (area !== 'local') return;
+  if (changes[K.apps]) scheduleRefresh();
+  if (changes['myspace.sync.meta']) scheduleSync(); // algo cambió en la extensión o llegó de la web
 });
 
 chrome.notifications.onClicked.addListener(async (id) => {
@@ -231,4 +278,5 @@ chrome.runtime.onStartup.addListener(async () => {
   scheduleRefresh(0);
 });
 
-chrome.runtime.onInstalled.addListener(() => scheduleRefresh(0));
+chrome.runtime.onInstalled.addListener(() => { scheduleRefresh(0); scheduleSync(0); });
+chrome.runtime.onStartup.addListener(() => scheduleSync(0));

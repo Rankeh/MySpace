@@ -12,6 +12,7 @@
  * Reutiliza sin cambios el código de la web y la extensión (css/, js/), servido mediante el
  * protocolo propio myspace:// para que los módulos ES funcionen igual que en el navegador.
  */
+const http = require('node:http');
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
@@ -28,6 +29,9 @@ const DOCK_WIDTH = 560;        // franja transparente (Dock + menús + diálogos
 const DOCK_ZONE = 150;         // a partir de aquí se considera que el cursor se aleja
 const TITLEBAR = 38;           // alto de la barra de título propia
 const ICON = path.join(WEB_ROOT, 'assets', 'icons', 'icon-128.png');
+const SYNC_PORT = 47821;                     // igual que js/core/sync.js
+const EXTENSION_ORIGIN = 'chrome-extension://ccknepahnbcfgagomjoiegemhgcaomdi'; // ID fijo de la extensión (clave en manifest.json)
+const SECTIONS = ['appearance', 'general', 'dock', 'cards', 'youtube', 'apps', 'wallpaper'];
 
 // Identificarse como Chromium estándar (Electron es Chromium): sin el sufijo "Electron/x".
 app.userAgentFallback = app.userAgentFallback
@@ -337,6 +341,81 @@ ipcMain.on('frame:action', (e, action) => {
   }
 });
 
+/* ---------------- sincronización ---------------- */
+/*
+ * Este proceso es el centro de sincronización del PC: guarda la versión más reciente de cada
+ * sección y la reparte a sus ventanas (Dock e inicio) y a la extensión de Chrome, que se conecta
+ * por 127.0.0.1. Solo se aceptan peticiones de la extensión de MySpace (cabecera Origin).
+ */
+const SYNC_FILE = path.join(app.getPath('userData'), 'myspace-sync.json');
+let hub = (() => { try { return JSON.parse(fs.readFileSync(SYNC_FILE, 'utf8')); } catch { return {}; } })();
+let lastExtensionContact = 0;
+let syncSaveTimer = null;
+
+function syncStatus() {
+  return { desktop: true, extension: Date.now() - lastExtensionContact < 90_000, last: Date.now() };
+}
+
+/** Fusiona un documento en el centro (por sección, gana la fecha más reciente). */
+function mergeIntoHub(doc, fromWebContents) {
+  if (!doc || typeof doc !== 'object') return false;
+  let changed = false;
+  for (const sec of SECTIONS) {
+    const r = doc[sec];
+    if (!r || typeof r.t !== 'number') continue;
+    if (!hub[sec] || r.t > hub[sec].t) { hub[sec] = { t: r.t, v: r.v ?? null }; changed = true; }
+  }
+  if (changed) {
+    clearTimeout(syncSaveTimer);
+    syncSaveTimer = setTimeout(() => fs.promises.writeFile(SYNC_FILE, JSON.stringify(hub)).catch(() => {}), 300);
+    for (const w of [dockWin, homeWin]) {
+      if (w && !w.isDestroyed() && w.webContents !== fromWebContents) w.webContents.send('sync', { doc: hub, status: syncStatus() });
+    }
+  }
+  return changed;
+}
+
+ipcMain.handle('sync:push', (e, doc) => {
+  mergeIntoHub(doc, e.sender);
+  return { doc: hub, status: syncStatus() };
+});
+
+function startSyncServer() {
+  const server = http.createServer((req, res) => {
+    const origin = req.headers.origin || '';
+    if (origin !== EXTENSION_ORIGIN) { res.writeHead(403).end(); return; }
+    const cors = {
+      'Access-Control-Allow-Origin': EXTENSION_ORIGIN,
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Private-Network': 'true',
+      Vary: 'Origin',
+    };
+    if (req.method === 'OPTIONS') { res.writeHead(204, cors).end(); return; }
+    if (req.method !== 'POST' || req.url !== '/sync') { res.writeHead(404, cors).end(); return; }
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > 20 * 1024 * 1024) req.destroy(); // límite: 20 MB (fondo de pantalla incluido)
+      else chunks.push(c);
+    });
+    req.on('end', () => {
+      try {
+        const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+        lastExtensionContact = Date.now();
+        mergeIntoHub(body.doc, null);
+        res.writeHead(200, { ...cors, 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ doc: hub }));
+      } catch {
+        res.writeHead(400, cors).end();
+      }
+    });
+  });
+  server.on('error', (err) => console.warn('[MySpace] Sincronización local no disponible:', err.code));
+  server.listen(SYNC_PORT, '127.0.0.1');
+}
+
 /* ---------------- arranque ---------------- */
 
 app.whenReady().then(() => {
@@ -347,6 +426,7 @@ app.whenReady().then(() => {
     return net.fetch(pathToFileURL(file).toString());
   });
 
+  startSyncServer();
   createDock();
   createTray();
   if (!process.argv.includes('--hidden')) openHome();

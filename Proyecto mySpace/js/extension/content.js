@@ -24,12 +24,19 @@
   const trusted = BRIDGE_ORIGINS.some((o) => location.origin === o || location.origin.startsWith(o + ':'));
   if (trusted && document.querySelector('meta[name="myspace-app"]')) {
     document.documentElement.dataset.myspaceExt = '1';
+    const post = (data) => window.postMessage({ source: 'myspace-ext', ...data }, location.origin);
+    const replySync = (res) => { if (res?.doc) post({ type: 'sync', doc: res.doc, desktop: res.desktop ?? null }); };
     addEventListener('message', (e) => {
       if (e.source !== window || e.origin !== location.origin || e.data?.source !== 'myspace-page') return;
       const msg = e.data.message;
-      if (!msg || !['myspace:open', 'myspace:window'].includes(msg.type)) return;
-      chrome.runtime.sendMessage(msg).catch(() => {});
+      if (!msg || !['myspace:open', 'myspace:window', 'myspace:sync'].includes(msg.type)) return;
+      chrome.runtime.sendMessage(msg).then((res) => { if (msg.type === 'myspace:sync') replySync(res); }).catch(() => {});
     });
+    // Cambios hechos en la extensión o en Windows -> a la página web.
+    chrome.storage.onChanged.addListener((c, area) => {
+      if (area === 'local' && c['myspace.sync.meta']) chrome.runtime.sendMessage({ type: 'myspace:sync-get' }).then(replySync).catch(() => {});
+    });
+    post({ type: 'ready' });
     const RT = 'myspace.runtime';
     const relay = (runtime) => window.postMessage({ source: 'myspace-ext', type: 'runtime', runtime: runtime || { running: {}, badges: {} } }, location.origin);
     chrome.storage.local.get(RT).then((r) => relay(r[RT]));
@@ -50,7 +57,7 @@
     queue = queue.then(async () => {
       try {
         if (allowed(s) && !handle) {
-          const { mountDock } = await import(chrome.runtime.getURL('js/dock/mount.js?v=0.7.1'));
+          const { mountDock } = await import(chrome.runtime.getURL('js/dock/mount.js?v=0.8.0'));
           handle = await mountDock();
         } else if (!allowed(s) && handle) {
           handle.unmount();

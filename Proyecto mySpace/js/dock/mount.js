@@ -5,15 +5,16 @@
  * Se aísla en un Shadow DOM con `position: fixed`: los estilos de la web anfitriona no lo
  * afectan y el Dock nunca desplaza su contenido.
  */
-import { env, assetURL } from '../core/env.js?v=0.7.1';
-import { settings } from '../core/settings.js?v=0.7.1';
-import { storage } from '../core/storage.js?v=0.7.1';
-import { RUNTIME_KEY } from './apps.js?v=0.7.1';
-import { Dock } from './dock.js?v=0.7.1';
+import { env, assetURL } from '../core/env.js?v=0.8.0';
+import { settings } from '../core/settings.js?v=0.8.0';
+import { storage } from '../core/storage.js?v=0.8.0';
+import { RUNTIME_KEY } from './apps.js?v=0.8.0';
+import { startSync } from '../core/sync-client.js?v=0.8.0';
+import { Dock } from './dock.js?v=0.8.0';
 
 const TAG = 'myspace-dock';
 
-const STYLES = ['css/tokens.css?v=0.7.1', 'css/ui.css?v=0.7.1', 'css/dock.css?v=0.7.1', 'css/windows.css?v=0.7.1'];
+const STYLES = ['css/tokens.css?v=0.8.0', 'css/ui.css?v=0.8.0', 'css/dock.css?v=0.8.0', 'css/windows.css?v=0.8.0'];
 let sheetsPromise = null;
 
 /**
@@ -43,6 +44,7 @@ export async function mountDock({ peek = false } = {}) {
   const shadow = host.attachShadow({ mode: 'open' });
   (document.body || document.documentElement).append(host);
 
+  startSync();
   const [sheets] = await Promise.all([loadStyles(), settings.ready()]);
   shadow.adoptedStyleSheets = sheets;
   const dock = new Dock(shadow, { context: env.kind });

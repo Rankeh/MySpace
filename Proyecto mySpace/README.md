@@ -35,6 +35,15 @@ Un único código sirve para dos fases:
 - Mensajes pendientes leídos del **título** de la pestaña de cada app (“(3) WhatsApp”), con contador en el Dock y en el icono de la extensión, y aviso del sistema opcional.
 - Paneles integrados **fijados** que te siguen entre pestañas.
 
+## Sincronización
+
+Tus enlaces, tarjetas, Dock, fondo (también la imagen subida) y ajustes se mantienen iguales en las tres versiones, sin cuentas ni servidores externos:
+
+- **Web ⇄ extensión**: con la extensión instalada, la página de GitHub Pages se sincroniza con ella al instante.
+- **Extensión ⇄ MySpace para Windows**: la extensión se conecta a la app de este PC por `127.0.0.1` (puerto 47821). La app solo acepta a la extensión de MySpace, que tiene un identificador fijo gracias a la clave de `manifest.json`.
+- Por cada sección (apariencia, tarjetas, Dock…) **gana el cambio más reciente**. La posición de reproducción de YouTube es propia de cada dispositivo.
+- El estado se ve en **Configuración → Sincronización**, con un botón *Sincronizar ahora*.
+
 ## Uso
 
 ### Fase 1 · Web

@@ -1,13 +1,15 @@
 /**
  * Panel de configuración (hoja lateral de cristal).
  */
-import { h } from '../core/dom.js?v=0.7.1';
-import { ICONS } from '../core/icons.js?v=0.7.1';
-import { env } from '../core/env.js?v=0.7.1';
-import { settings, DEFAULT_SETTINGS } from '../core/settings.js?v=0.7.1';
-import { storage } from '../core/storage.js?v=0.7.1';
-import { resetApps, loadApps, saveApps } from '../dock/apps.js?v=0.7.1';
-import { WALLPAPERS, UPLOAD_KEY, compressImage } from './background.js?v=0.7.1';
+import { h } from '../core/dom.js?v=0.8.0';
+import { ICONS } from '../core/icons.js?v=0.8.0';
+import { env } from '../core/env.js?v=0.8.0';
+import { settings, DEFAULT_SETTINGS } from '../core/settings.js?v=0.8.0';
+import { storage } from '../core/storage.js?v=0.8.0';
+import { resetApps, loadApps, saveApps } from '../dock/apps.js?v=0.8.0';
+import { WALLPAPERS, UPLOAD_KEY, compressImage } from './background.js?v=0.8.0';
+import { STATUS_KEY } from '../core/sync.js?v=0.8.0';
+import { syncNow } from '../core/sync-client.js?v=0.8.0';
 
 /** Suscripciones activas del panel abierto (se liberan al cerrarlo). */
 let subs = [];
@@ -52,6 +54,58 @@ function segmented(path, label, options) {
 
 function section(title, ...children) {
   return h('section.s-section', {}, h('h3', {}, title), h('div.s-group', {}, ...children));
+}
+
+/* ---------- sincronización ---------- */
+
+function ago(ts) {
+  if (!ts) return 'Nunca';
+  const s = Math.round((Date.now() - ts) / 1000);
+  if (s < 10) return 'Ahora mismo';
+  if (s < 60) return `Hace ${s} s`;
+  if (s < 3600) return `Hace ${Math.round(s / 60)} min`;
+  return new Date(ts).toLocaleString('es-ES', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' });
+}
+
+function syncSection() {
+  const pill = () => h('span.s-pill');
+  const ext = pill();
+  const desk = pill();
+  const last = h('span.s-value.s-wide');
+  const set = (el, state, on, off) => {
+    el.textContent = state === true ? on : state === false ? off : 'Sin datos';
+    el.dataset.state = state === true ? 'on' : state === false ? 'off' : 'unknown';
+  };
+  const paint = (st = {}) => {
+    set(ext, env.hasChrome ? true : st.extension, env.hasChrome ? 'Esta extensión' : 'Conectada', env.kind === 'web' ? 'No instalada' : 'No detectada');
+    set(desk, env.kind === 'desktop' ? true : st.desktop, env.kind === 'desktop' ? 'Esta app' : 'Conectada', 'No detectada');
+    last.textContent = ago(st.last);
+  };
+  storage.get(STATUS_KEY, {}).then(paint);
+  subs.push(storage.subscribe(STATUS_KEY, (v) => paint(v || {})));
+  const timer = setInterval(() => storage.get(STATUS_KEY, {}).then(paint), 10000);
+  subs.push(() => clearInterval(timer));
+
+  const now = h('button.btn', { type: 'button', onclick: async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    b.textContent = 'Sincronizando…';
+    await syncNow();
+    setTimeout(() => { b.disabled = false; b.textContent = 'Sincronizar ahora'; }, 900);
+  } }, 'Sincronizar ahora');
+
+  const hint = env.kind === 'web'
+    ? 'Esta página se sincroniza a través de la extensión de Chrome. Instálala para compartir tus enlaces, Dock y fondo con la pestaña nueva y con MySpace para Windows.'
+    : env.kind === 'desktop'
+      ? 'Se sincroniza con la extensión de Chrome de este PC (y, a través de ella, con la versión web). Chrome debe estar abierto.'
+      : 'Comparte enlaces, Dock, fondo y ajustes con la versión web y con MySpace para Windows de este PC.';
+
+  return section('Sincronización',
+    row('Extensión de Chrome', ext),
+    row('MySpace para Windows', desk),
+    row('Última sincronización', last),
+    h('div.s-block', {}, h('small.s-hint', {}, hint), h('div', {}, now)),
+  );
 }
 
 /* ---------- panel ---------- */
@@ -178,6 +232,7 @@ export function initSettingsPanel(trigger, root) {
             row('Aplicaciones', h('button.btn', { type: 'button', onclick: async (e) => { await resetApps(); e.currentTarget.textContent = 'Listo'; } }, 'Restablecer'),
               'Clic derecho sobre un icono para editarlo; arrástralo para reordenarlo o fuera para quitarlo.'),
           ),
+          syncSection(),
           section('Datos',
             h('div.s-actions', {}, exportBtn, importBtn, resetBtn, importFile),
           ),

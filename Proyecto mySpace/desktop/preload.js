@@ -10,4 +10,6 @@ contextBridge.exposeInMainWorld('myspaceDesktop', {
   onRuntime: (cb) => ipcRenderer.on('runtime', (_e, runtime) => cb(runtime)),
   onDock: (cb) => ipcRenderer.on('dock', (_e, command) => cb(command)),
   setIgnoreMouse: (ignore) => ipcRenderer.send('dock:ignore', !!ignore),
+  syncPush: (doc) => ipcRenderer.invoke('sync:push', doc),
+  onSync: (cb) => ipcRenderer.on('sync', (_e, payload) => cb(payload)),
 });
