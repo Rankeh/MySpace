@@ -5,13 +5,15 @@
  * Se aísla en un Shadow DOM con `position: fixed`: los estilos de la web anfitriona no lo
  * afectan y el Dock nunca desplaza su contenido.
  */
-import { env, assetURL } from '../core/env.js?v=0.6.0';
-import { settings } from '../core/settings.js?v=0.6.0';
-import { Dock } from './dock.js?v=0.6.0';
+import { env, assetURL } from '../core/env.js?v=0.7.0';
+import { settings } from '../core/settings.js?v=0.7.0';
+import { storage } from '../core/storage.js?v=0.7.0';
+import { RUNTIME_KEY } from './apps.js?v=0.7.0';
+import { Dock } from './dock.js?v=0.7.0';
 
 const TAG = 'myspace-dock';
 
-const STYLES = ['css/tokens.css?v=0.6.0', 'css/ui.css?v=0.6.0', 'css/dock.css?v=0.6.0', 'css/windows.css?v=0.6.0'];
+const STYLES = ['css/tokens.css?v=0.7.0', 'css/ui.css?v=0.7.0', 'css/dock.css?v=0.7.0', 'css/windows.css?v=0.7.0'];
 let sheetsPromise = null;
 
 /**
@@ -50,6 +52,18 @@ export async function mountDock({ peek = false } = {}) {
     chrome.runtime.onMessage.addListener((msg) => {
       if (msg?.type === 'myspace:toggle-dock') dock.toggle();
     });
+  }
+  // Versión web con la extensión instalada: estado (apps abiertas y pendientes) desde la extensión.
+  if (env.kind === 'web') {
+    addEventListener('message', (e) => {
+      if (e.source !== window || e.origin !== location.origin) return;
+      if (e.data?.source === 'myspace-ext' && e.data.type === 'runtime') storage.set(RUNTIME_KEY, e.data.runtime);
+    });
+  }
+  // App de escritorio: el proceso principal publica el estado y controla la aparición del Dock.
+  if (env.kind === 'desktop') {
+    window.myspaceDesktop.onRuntime((r) => storage.set(RUNTIME_KEY, r));
+    window.myspaceDesktop.onDock((cmd) => (cmd === 'show' ? dock.show() : cmd === 'hide' ? dock.hide() : dock.toggle()));
   }
   if (peek) setTimeout(() => dock.peek(), 700);
 

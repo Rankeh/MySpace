@@ -10,8 +10,8 @@
  * Nunca se incrusta ni se automatiza WhatsApp Web: se abre el sitio oficial en su propia ventana,
  * que es el mecanismo compatible con sus políticas (X-Frame-Options / CSP frame-ancestors).
  */
-import { env } from '../core/env.js?v=0.6.0';
-import { defaultSize } from './apps.js?v=0.6.0';
+import { env } from '../core/env.js?v=0.7.0';
+import { defaultSize } from './apps.js?v=0.7.0';
 
 const webWindows = new Map(); // appId -> Window (solo modo web)
 
@@ -26,7 +26,21 @@ export function anchorNextTo(rect, size) {
   };
 }
 
+/** ¿Está la extensión instalada y conectada a esta página web de MySpace? */
+const viaExtension = () => env.kind === 'web' && document.documentElement.dataset.myspaceExt === '1';
+
+/**
+ * Envía una orden a quien gestiona las ventanas:
+ *  - extensión (service worker), directamente o a través del puente de la versión web;
+ *  - app de escritorio (proceso principal de Electron).
+ * Devuelve null si no hay nadie (modo web puro).
+ */
 export function sendToBackground(message) {
+  if (env.kind === 'desktop') return window.myspaceDesktop.send(message);
+  if (viaExtension()) {
+    window.postMessage({ source: 'myspace-page', message }, location.origin);
+    return Promise.resolve({ ok: true });
+  }
   if (!env.hasChrome) return Promise.resolve(null);
   return chrome.runtime.sendMessage(message).catch((err) => {
     console.warn('[MySpace] background', err);
@@ -34,9 +48,11 @@ export function sendToBackground(message) {
   });
 }
 
+export const managed = () => env.hasChrome || env.kind === 'desktop' || viaExtension();
+
 /**
  * @param {object} app
- * @param {{ rect?: DOMRect, wm?: import('../windows/window-manager.js?v=0.6.0').WindowManager, mode?: string }} opts
+ * @param {{ rect?: DOMRect, wm?: import('../windows/window-manager.js?v=0.7.0').WindowManager, mode?: string }} opts
  */
 export async function launch(app, { rect, wm, mode } = {}) {
   const m = mode || app.mode || 'popup';
@@ -45,7 +61,7 @@ export async function launch(app, { rect, wm, mode } = {}) {
   const size = app.size || defaultSize(m);
   const anchor = anchorNextTo(rect, size);
 
-  if (env.hasChrome) {
+  if (managed()) {
     return sendToBackground({ type: 'myspace:open', app, mode: m, anchor });
   }
   return m === 'tab' ? openWebTab(app) : openWebPopup(app, size, anchor);
@@ -79,12 +95,12 @@ function openWebPopup(app, size, anchor) {
 }
 
 export function openInTab(app) {
-  if (env.hasChrome) return sendToBackground({ type: 'myspace:open', app, mode: 'tab' });
+  if (managed()) return sendToBackground({ type: 'myspace:open', app, mode: 'tab' });
   window.open(app.url, '_blank', 'noopener');
 }
 
 export function windowAction(appId, action) {
-  if (env.hasChrome) return sendToBackground({ type: 'myspace:window', appId, action });
+  if (managed()) return sendToBackground({ type: 'myspace:window', appId, action });
   const w = webWindows.get(appId);
   if (!w || w.closed) return;
   if (action === 'close') { w.close(); webWindows.delete(appId); }

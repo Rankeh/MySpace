@@ -14,6 +14,29 @@
   if (window.top !== window) return;
   if (window.toolbar && !window.toolbar.visible) return;
 
+  /*
+   * Puente con la versión web de MySpace (GitHub Pages / local): esa página ya tiene su
+   * propio Dock, pero con la extensión instalada sus apps se abren a través de ella
+   * (ventana compacta junto al Dock, reutilizable y con contador de pendientes).
+   * Solo en orígenes de confianza y solo mensajes de la propia página.
+   */
+  const BRIDGE_ORIGINS = ['https://rankeh.github.io', 'http://localhost', 'http://127.0.0.1'];
+  const trusted = BRIDGE_ORIGINS.some((o) => location.origin === o || location.origin.startsWith(o + ':'));
+  if (trusted && document.querySelector('meta[name="myspace-app"]')) {
+    document.documentElement.dataset.myspaceExt = '1';
+    addEventListener('message', (e) => {
+      if (e.source !== window || e.origin !== location.origin || e.data?.source !== 'myspace-page') return;
+      const msg = e.data.message;
+      if (!msg || !['myspace:open', 'myspace:window'].includes(msg.type)) return;
+      chrome.runtime.sendMessage(msg).catch(() => {});
+    });
+    const RT = 'myspace.runtime';
+    const relay = (runtime) => window.postMessage({ source: 'myspace-ext', type: 'runtime', runtime: runtime || { running: {}, badges: {} } }, location.origin);
+    chrome.storage.local.get(RT).then((r) => relay(r[RT]));
+    chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c[RT]) relay(c[RT].newValue); });
+    return;
+  }
+
   const KEY = 'myspace.settings';
   let handle = null;
   let queue = Promise.resolve();
@@ -27,7 +50,7 @@
     queue = queue.then(async () => {
       try {
         if (allowed(s) && !handle) {
-          const { mountDock } = await import(chrome.runtime.getURL('js/dock/mount.js?v=0.6.0'));
+          const { mountDock } = await import(chrome.runtime.getURL('js/dock/mount.js?v=0.7.0'));
           handle = await mountDock();
         } else if (!allowed(s) && handle) {
           handle.unmount();
