@@ -45,7 +45,8 @@ export const THEMED = {
   amazon: { hue: 32, glyph: g('<path d="M4 7h16l-1.5 12.5a1.5 1.5 0 0 1-1.5 1.3H7a1.5 1.5 0 0 1-1.5-1.3Z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/>'), hosts: ['amazon.es', 'amazon.com'] },
   google: { hue: 217, glyph: g('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>'), hosts: ['google.com', 'google.es'] },
   // Temáticos por nombre (enlaces de estudio, aulas virtuales…)
-  code: { hue: 205, glyph: g('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7.5 10 2.5 2-2.5 2M12 15h4.5"/>'), words: ['entornos', 'desarrollo', 'ide', 'programación', 'programacion', 'java'] },
+  code: { hue: 205, glyph: g('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7.5 10 2.5 2-2.5 2M12 15h4.5"/>'), words: ['entornos', 'desarrollo', 'programación', 'programacion', 'java'] },
+  database: { hue: 190, glyph: g('<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>'), words: ['base de datos', 'bases de datos', 'datos', 'sql', 'database'] },
   markup: { hue: 22, glyph: g('<path d="m8.5 7.5-5 4.5 5 4.5M15.5 7.5l5 4.5-5 4.5M13.5 5.5l-3 13"/>'), words: ['marcas', 'html', 'xml', 'css', 'lenguaje'] },
   school: { hue: 28, glyph: g('<path d="m2.5 9 9.5-4.5L21.5 9 12 13.5Z"/><path d="M6.5 11v4.5c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8V11M21.5 9v5.5"/>'), hosts: ['moodle', 'classroom.google.com', 'educa', 'aula'], words: ['aula', 'moodle', 'clase', 'curso'] },
 };
@@ -64,16 +65,19 @@ export function themedKey(url = '', name = '') {
     host = u.hostname.replace(/^www\./, '');
     full = host + u.pathname;
   } catch { /* sin URL */ }
+  let byHost = null;
   if (host) {
     for (const [needle, key] of hostIndex) {
-      if (needle.includes('/') ? full.startsWith(needle) : (host === needle || host.endsWith('.' + needle) || (!needle.includes('.') && host.includes(needle)))) return key;
+      if (needle.includes('/') ? full.startsWith(needle) : (host === needle || host.endsWith('.' + needle) || (!needle.includes('.') && host.includes(needle)))) { byHost = key; break; }
     }
   }
+  // Plataformas genéricas (aula virtual, Moodle…): el nombre del enlace es más descriptivo.
+  if (byHost && byHost !== 'school') return byHost;
   const n = String(name).toLowerCase();
   for (const [key, v] of Object.entries(THEMED)) {
     if (v.words?.some((w) => n.includes(w))) return key;
   }
-  return null;
+  return byHost;
 }
 
 function hashHue(text) {

@@ -448,7 +448,7 @@ export class Dock {
     );
 
     const error = h('p.editor-error', { role: 'alert' });
-    const form = h('form.ms-dialog.glass', { 'aria-label': editing ? `Editar ${app.name}` : 'Añadir aplicación' },
+    const form = h('form.ms-dialog.glass', { 'aria-label': editing ? `Editar ${app.name}` : 'Añadir aplicación', novalidate: true },
       h('header.dialog-head', {},
         h('h2', {}, editing ? 'Editar aplicación' : 'Añadir al Dock'),
         h('button.icon-btn', { type: 'button', 'aria-label': 'Cerrar', html: ICONS.close, onclick: () => this.closeOverlay() }),

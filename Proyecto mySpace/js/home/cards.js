@@ -10,6 +10,8 @@ import { settings } from '../core/settings.js';
 import { openDialog } from './dialog.js';
 import { createYouTubeCard } from './youtube.js';
 
+export const MAX_LINKS = 6;
+
 const CARD_META = {
   dam: { icon: 'cap', tint: '#0a84ff' },
   tcg: { icon: 'cards', tint: '#ffcc00' },
@@ -31,7 +33,7 @@ function favicon(link) {
 function renderLinkCard(id, data) {
   const meta = CARD_META[id];
   const newTab = settings.state.general.newTab;
-  const list = h('ul.links', { role: 'list' }, ...data.links.map((link, i) => {
+  const list = h('ul.links', { role: 'list', dataset: { count: String(data.links.length) } }, ...data.links.map((link, i) => {
     const configured = !!link.url;
     const content = [
       favicon(link),
@@ -47,10 +49,47 @@ function renderLinkCard(id, data) {
     h('header.card-head', {},
       h('span.card-icon', { html: ICONS[meta.icon] }),
       h('div.card-titles', {}, h('h2', {}, data.title), h('p', {}, data.subtitle)),
-      h('button.card-edit', { type: 'button', 'aria-label': `Editar ${data.title}`, title: 'Editar enlaces', html: ICONS.pencil, onclick: () => editCard(id) }),
+      h('div.card-actions', {},
+        data.links.length < MAX_LINKS
+          ? h('button.card-edit.card-add', { type: 'button', 'aria-label': `Añadir enlace a ${data.title}`, title: 'Añadir enlace', html: ICONS.plus, onclick: () => addLink(id) })
+          : null,
+        h('button.card-edit', { type: 'button', 'aria-label': `Editar ${data.title}`, title: 'Editar, reordenar o borrar enlaces', html: ICONS.pencil, onclick: () => editCard(id) }),
+      ),
     ),
     list,
   );
+}
+
+/** Añadir un enlace rápido a una tarjeta (p. ej. "Base de datos" en DAM). */
+function addLink(id) {
+  const data = settings.state.cards[id];
+  const label = h('input.field', { placeholder: 'Nombre (p. ej. Base de datos)', maxlength: 40, 'aria-label': 'Nombre del enlace', autocomplete: 'off' });
+  const url = h('input.field', { placeholder: 'https://…', type: 'url', spellcheck: false, 'aria-label': 'Dirección', autocomplete: 'off' });
+  const hint = h('input.field', { placeholder: 'Descripción (opcional)', maxlength: 40, 'aria-label': 'Descripción', autocomplete: 'off' });
+  const preview = h('span.add-preview');
+  const error = h('p.editor-error', { role: 'alert' });
+  const paint = () => preview.replaceChildren(favicon({ label: label.value || '?', url: normalizeURL(url.value) }));
+  label.addEventListener('input', paint);
+  url.addEventListener('input', () => {
+    if (!label.value.trim()) label.placeholder = hostOf(normalizeURL(url.value)) || 'Nombre (p. ej. Base de datos)';
+    paint();
+  });
+  paint();
+
+  openDialog({
+    title: `Añadir a ${data.title}`,
+    body: [h('div.add-link', {}, preview, h('div.add-link-fields', {}, label, url, hint)), error],
+    submitLabel: 'Añadir',
+    onSubmit: () => {
+      const u = url.value.trim() ? normalizeURL(url.value) : '';
+      if (url.value.trim() && !u) { error.textContent = 'Esa dirección no es válida.'; url.focus(); return false; }
+      const name = label.value.trim() || hostOf(u);
+      if (!name) { error.textContent = 'Escribe un nombre o una dirección.'; label.focus(); return false; }
+      const links = [...settings.state.cards[id].links, { label: name, url: u, hint: hint.value.trim() }].slice(0, MAX_LINKS);
+      settings.set(`cards.${id}.links`, links, { immediate: true });
+      return true;
+    },
+  });
 }
 
 /** Diálogo de edición de los enlaces de una tarjeta. */
@@ -75,14 +114,14 @@ function editCard(id) {
     return row;
   };
   const addBtn = h('button.btn', { type: 'button', onclick: () => addRow().querySelector('input').focus() }, '+ Añadir enlace');
-  const sync = () => { addBtn.disabled = rows.children.length >= 4; };
+  const sync = () => { addBtn.disabled = rows.children.length >= MAX_LINKS; };
   data.links.forEach(addRow);
 
   openDialog({
     title: `Editar ${data.title}`,
     body: [
       h('div.two-col', {}, title, subtitle),
-      h('p.label', {}, 'Enlaces (máx. 4)'),
+      h('p.label', {}, `Enlaces (máx. ${MAX_LINKS})`),
       rows,
       addBtn,
       error,

@@ -1111,3 +1111,138 @@ body:not(.is-loading) .card {
     margin: 4px 0 0;
   }
 }
+
+/* ---------- v0.4: más enlaces por tarjeta y vídeo que se adapta a la altura ---------- */
+
+.card-actions {
+  display: flex;
+  gap: 2px;
+}
+
+/* El botón de añadir siempre está a la vista; el lápiz, al pasar el ratón */
+.card-add {
+  opacity: 0.75;
+}
+
+.card:hover .card-add {
+  opacity: 1;
+}
+
+/* 4 enlaces: 2 × 2 · 5-6 enlaces: 3 × 2, en formato compacto */
+.links[data-count="4"],
+.links[data-count="5"],
+.links[data-count="6"] {
+  grid-auto-flow: row;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.links[data-count="4"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.links[data-count="5"],
+.links[data-count="6"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.links[data-count="4"] .link,
+.links[data-count="5"] .link,
+.links[data-count="6"] .link {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+}
+
+.links[data-count="4"] .link-ico,
+.links[data-count="5"] .link-ico,
+.links[data-count="6"] .link-ico {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 9px;
+}
+
+.links[data-count="4"] .link-text strong,
+.links[data-count="5"] .link-text strong,
+.links[data-count="6"] .link-text strong {
+  font-size: 13.5px;
+}
+
+.links[data-count="5"] .link-text small,
+.links[data-count="6"] .link-text small {
+  font-size: 11px;
+}
+
+.links[data-count="4"] .link-arrow,
+.links[data-count="5"] .link-arrow,
+.links[data-count="6"] .link-arrow {
+  top: 8px;
+  right: 8px;
+}
+
+.links[data-count="5"] .link-arrow,
+.links[data-count="6"] .link-arrow {
+  display: none;
+}
+
+/* Diálogo "Añadir enlace" */
+.add-link {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.add-preview .link-ico {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+}
+
+.add-link-fields {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+
+/* YouTube: el reproductor nunca supera la altura disponible */
+.yt-body {
+  container-type: size;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.yt-stage {
+  width: min(54cqw, calc(100cqh * 16 / 9));
+  max-height: 100cqh;
+  justify-self: start;
+}
+
+.yt-side {
+  max-height: 100cqh;
+  overflow: hidden;
+}
+
+@container (max-height: 150px) {
+  .yt-title {
+    -webkit-line-clamp: 1;
+  }
+
+  .yt-side {
+    gap: 6px;
+  }
+
+  .yt-btn.play {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@container (max-height: 110px) {
+  .yt-author {
+    display: none;
+  }
+}

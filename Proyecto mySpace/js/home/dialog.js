@@ -6,7 +6,7 @@ import { ICONS } from '../core/icons.js';
 
 export function openDialog({ title, body, submitLabel = 'Aceptar', onSubmit, wide = false }) {
   const previouslyFocused = document.activeElement;
-  const form = h(`form.ms-dialog.glass${wide ? '.wide' : ''}`, { 'aria-label': title, role: 'dialog', 'aria-modal': 'true' },
+  const form = h(`form.ms-dialog.glass${wide ? '.wide' : ''}`, { 'aria-label': title, role: 'dialog', 'aria-modal': 'true', novalidate: true },
     h('header.dialog-head', {},
       h('h2', {}, title),
       h('button.icon-btn', { type: 'button', 'aria-label': 'Cerrar', html: ICONS.close, onclick: () => close() }),
