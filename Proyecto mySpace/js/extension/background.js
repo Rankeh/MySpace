@@ -10,8 +10,8 @@
  *     Es información que el propio sitio publica; no se inyecta código en WhatsApp Web ni se
  *     usan APIs no oficiales.
  */
-import { DEFAULT_APPS, matchesApp, unreadFromTitle, windowProfile } from '../dock/apps.js?v=0.8.1';
-import { getDoc, applyDoc, setStatus, SYNC_PORT } from '../core/sync.js?v=0.8.1';
+import { DEFAULT_APPS, matchesApp, unreadFromTitle, windowProfile } from '../dock/apps.js?v=0.8.2';
+import { getDoc, applyDoc, setStatus, SYNC_PORT } from '../core/sync.js?v=0.8.2';
 
 const K = {
   apps: 'myspace.dock.apps',
@@ -230,10 +230,14 @@ chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'myspace-sync') syncDe
 
 /* ---------------- eventos ---------------- */
 
-chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg?.type?.startsWith('myspace:')) return false;
   const run = async () => {
     switch (msg.type) {
+      case 'myspace:where': {
+        const win = sender.tab && (await windowExists(sender.tab.windowId));
+        return { popup: win?.type === 'popup' || win?.type === 'app' };
+      }
       case 'myspace:open': return openApp(msg.app, msg.mode, msg.anchor);
       case 'myspace:window': return windowAction(msg.appId, msg.action);
       case 'myspace:sync': {

@@ -10,7 +10,7 @@
  *  - ventanas popup sin barra de herramientas (p. ej. la ventana flotante de WhatsApp),
  *  - páginas internas de Chrome o de la Chrome Web Store (restricción del navegador).
  */
-(() => {
+(async () => {
   if (window.top !== window) return;
   if (window.toolbar && !window.toolbar.visible) return;
 
@@ -57,7 +57,7 @@
     queue = queue.then(async () => {
       try {
         if (allowed(s) && !handle) {
-          const { mountDock } = await import(chrome.runtime.getURL('js/dock/mount.js?v=0.8.1'));
+          const { mountDock } = await import(chrome.runtime.getURL('js/dock/mount.js?v=0.8.2'));
           handle = await mountDock();
         } else if (!allowed(s) && handle) {
           handle.unmount();
@@ -70,6 +70,11 @@
       }
     });
   };
+
+  // Las ventanas de app (WhatsApp, Spotify…) y otras ventanas emergentes no llevan Dock:
+  // window.toolbar no siempre lo detecta, así que se pregunta al service worker.
+  const where = await chrome.runtime.sendMessage({ type: 'myspace:where' }).catch(() => null);
+  if (where?.popup) return;
 
   chrome.storage.local.get(KEY).then((r) => sync(r[KEY]));
   chrome.storage.onChanged.addListener((changes, area) => {

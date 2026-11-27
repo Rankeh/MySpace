@@ -7,7 +7,7 @@
  *
  * Contrato: get(key, fallback) · set(key, value) · remove(key) · subscribe(key, cb) -> unsubscribe
  */
-import { env } from './env.js?v=0.8.1';
+import { env } from './env.js?v=0.8.2';
 
 const PREFIX = 'myspace.';
 const listeners = new Map(); // key -> Set<cb>
