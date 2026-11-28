@@ -1,7 +1,7 @@
 /**
  * Preferencias del usuario: valores por defecto + estado reactivo persistido.
  */
-import { storage } from './storage.js?v=0.8.3';
+import { storage } from './storage.js?v=0.8.4';
 
 export const SETTINGS_VERSION = 1;
 

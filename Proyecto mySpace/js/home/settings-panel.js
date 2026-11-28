@@ -1,15 +1,15 @@
 /**
  * Panel de configuración (hoja lateral de cristal).
  */
-import { h } from '../core/dom.js?v=0.8.3';
-import { ICONS } from '../core/icons.js?v=0.8.3';
-import { env } from '../core/env.js?v=0.8.3';
-import { settings, DEFAULT_SETTINGS } from '../core/settings.js?v=0.8.3';
-import { storage } from '../core/storage.js?v=0.8.3';
-import { resetApps, loadApps, saveApps } from '../dock/apps.js?v=0.8.3';
-import { WALLPAPERS, UPLOAD_KEY, compressImage } from './background.js?v=0.8.3';
-import { STATUS_KEY } from '../core/sync.js?v=0.8.3';
-import { syncNow } from '../core/sync-client.js?v=0.8.3';
+import { h } from '../core/dom.js?v=0.8.4';
+import { ICONS } from '../core/icons.js?v=0.8.4';
+import { env } from '../core/env.js?v=0.8.4';
+import { settings, DEFAULT_SETTINGS } from '../core/settings.js?v=0.8.4';
+import { storage } from '../core/storage.js?v=0.8.4';
+import { resetApps, loadApps, saveApps } from '../dock/apps.js?v=0.8.4';
+import { WALLPAPERS, UPLOAD_KEY, compressImage } from './background.js?v=0.8.4';
+import { STATUS_KEY } from '../core/sync.js?v=0.8.4';
+import { syncNow } from '../core/sync-client.js?v=0.8.4';
 
 /** Suscripciones activas del panel abierto (se liberan al cerrarlo). */
 let subs = [];

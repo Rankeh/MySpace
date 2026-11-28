@@ -10,7 +10,7 @@
  *  - 'mono':     cristal neutro y glifo del color del texto (se integra con cualquier fondo).
  *  - 'original': favicon real del sitio / icono de color de la app.
  */
-import { h } from './dom.js?v=0.8.3';
+import { h } from './dom.js?v=0.8.4';
 
 const g = (body) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;

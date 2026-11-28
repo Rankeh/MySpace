@@ -57,7 +57,7 @@
     queue = queue.then(async () => {
       try {
         if (allowed(s) && !handle) {
-          const { mountDock } = await import(chrome.runtime.getURL('js/dock/mount.js?v=0.8.3'));
+          const { mountDock } = await import(chrome.runtime.getURL('js/dock/mount.js?v=0.8.4'));
           handle = await mountDock();
         } else if (!allowed(s) && handle) {
           handle.unmount();
@@ -75,6 +75,15 @@
   // window.toolbar no siempre lo detecta, así que se pregunta al service worker.
   const where = await chrome.runtime.sendMessage({ type: 'myspace:where' }).catch(() => null);
   if (where?.popup) return;
+
+  // Tras actualizar o recargar la extensión, este script queda huérfano (sigue vivo en las
+  // pestañas ya abiertas con el código antiguo): se retira su Dock para no dejar uno desfasado.
+  const orphanCheck = setInterval(() => {
+    if (chrome.runtime?.id) return;
+    clearInterval(orphanCheck);
+    try { handle?.unmount(); } catch {}
+    document.querySelectorAll('myspace-dock').forEach((el) => el.remove());
+  }, 2000);
 
   chrome.storage.local.get(KEY).then((r) => sync(r[KEY]));
   chrome.storage.onChanged.addListener((changes, area) => {

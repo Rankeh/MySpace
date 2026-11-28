@@ -1,8 +1,8 @@
 /**
  * Diálogo modal reutilizable para la página de inicio (cristal, foco atrapado, Escape para cerrar).
  */
-import { h } from '../core/dom.js?v=0.8.3';
-import { ICONS } from '../core/icons.js?v=0.8.3';
+import { h } from '../core/dom.js?v=0.8.4';
+import { ICONS } from '../core/icons.js?v=0.8.4';
 
 export function openDialog({ title, body, submitLabel = 'Aceptar', onSubmit, wide = false }) {
   const previouslyFocused = document.activeElement;

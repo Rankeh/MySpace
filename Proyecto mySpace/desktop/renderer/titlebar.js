@@ -1,8 +1,8 @@
 /**
  * Barra de título de las ventanas flotantes de MySpace Desktop (estilo macOS).
  */
-import { ICONS } from '../../js/core/icons.js?v=0.8.3';
-import { renderThemedTile } from '../../js/core/brand-icons.js?v=0.8.3';
+import { ICONS } from '../../js/core/icons.js?v=0.8.4';
+import { renderThemedTile } from '../../js/core/brand-icons.js?v=0.8.4';
 
 const params = new URLSearchParams(location.search);
 const app = { id: params.get('id'), name: params.get('name') || 'App', url: params.get('url') || '' };
