@@ -26,6 +26,8 @@ const {
 const WEB_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '..');
 const ORIGIN = 'myspace://app';
 const DOCK_WIDTH = 560;        // franja transparente (Dock + menús + diálogos)
+let revealDelay = 350;          // ms en el borde antes de aparecer (Configuración → Dock)
+const EDGE_SLACK = 28;          // tolerancia mientras se espera
 const DOCK_ZONE = 150;         // a partir de aquí se considera que el cursor se aleja
 const TITLEBAR = 38;           // alto de la barra de título propia
 const ICON = path.join(WEB_ROOT, 'assets', 'icons', 'icon-128.png');
@@ -109,6 +111,7 @@ function createDock() {
   // Aparición por proximidad al borde izquierdo (el Dock no recibe el ratón fuera de su ventana).
   let awaySince = 0;
   let atEdge = false;
+  let edgeSince = 0;
   setInterval(() => {
     if (!dockWin || dockWin.isDestroyed()) return;
     const p = screen.getCursorScreenPoint();
@@ -116,11 +119,16 @@ function createDock() {
     const inY = p.y >= a.y && p.y <= a.y + a.height;
     if (inY && p.x <= a.x + 1) {
       awaySince = 0;
-      // Al llegar al borde (aunque el Dock se hubiera cerrado solo, p. ej. con Escape).
-      if (!atEdge) { dockShown = true; dockWin.webContents.send('dock', 'show'); }
-      atEdge = true;
+      // Solo si el cursor se queda en el borde (al cruzar entre monitores o ventanas no aparece).
+      edgeSince ||= Date.now();
+      if (!atEdge && Date.now() - edgeSince >= revealDelay) {
+        atEdge = true;
+        dockShown = true;
+        dockWin.webContents.send('dock', 'show');
+      }
       return;
     }
+    if (p.x > a.x + 1 + EDGE_SLACK || !inY) edgeSince = 0;
     atEdge = false;
     if (!dockShown) return;
     if (p.x > a.x + DOCK_ZONE || !inY) {
@@ -320,6 +328,7 @@ ipcMain.handle('myspace:msg', (_e, msg) => {
   switch (msg?.type) {
     case 'myspace:open': return openApp(msg.app, msg.mode, msg.anchor);
     case 'myspace:window': return windowAction(msg.appId, msg.action);
+    case 'myspace:dock-delay': revealDelay = Math.max(0, Math.min(2000, Number(msg.ms) || 0)); return { ok: true };
     default: return { ok: false };
   }
 });

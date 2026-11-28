@@ -6,20 +6,21 @@
  * - Reordenar arrastrando, quitar arrastrando fuera (con "Deshacer"), menú contextual y diálogo de edición.
  * - Posición fija dentro de un Shadow DOM: nunca desplaza el contenido de la página.
  */
-import { h, clamp, uid, normalizeURL, hostOf, monogram } from '../core/dom.js?v=0.8.2';
-import { ICONS, APP_GLYPHS } from '../core/icons.js?v=0.8.2';
-import { renderThemedTile } from '../core/brand-icons.js?v=0.8.2';
-import { env, faviconURL, prefersReducedMotion } from '../core/env.js?v=0.8.2';
-import { settings } from '../core/settings.js?v=0.8.2';
-import { storage } from '../core/storage.js?v=0.8.2';
-import { loadApps, saveApps, subscribeApps, APP_MODES, APP_PRESETS, RUNTIME_KEY, EMPTY_RUNTIME, defaultSize } from './apps.js?v=0.8.2';
-import { launch, openInTab, windowAction, webRunning, managed } from './launcher.js?v=0.8.2';
-import { WindowManager } from '../windows/window-manager.js?v=0.8.2';
+import { h, clamp, uid, normalizeURL, hostOf, monogram } from '../core/dom.js?v=0.8.3';
+import { ICONS, APP_GLYPHS } from '../core/icons.js?v=0.8.3';
+import { renderThemedTile } from '../core/brand-icons.js?v=0.8.3';
+import { env, faviconURL, prefersReducedMotion } from '../core/env.js?v=0.8.3';
+import { settings } from '../core/settings.js?v=0.8.3';
+import { storage } from '../core/storage.js?v=0.8.3';
+import { loadApps, saveApps, subscribeApps, APP_MODES, APP_PRESETS, RUNTIME_KEY, EMPTY_RUNTIME, defaultSize } from './apps.js?v=0.8.3';
+import { launch, openInTab, windowAction, webRunning, managed } from './launcher.js?v=0.8.3';
+import { WindowManager } from '../windows/window-manager.js?v=0.8.3';
 
 const BASE = 46;           // tamaño base del icono (px)
 const RANGE = 150;         // radio de influencia de la ampliación (px)
 const EDGE = 10;           // distancia al borde que revela el Dock (px)
 const HIDE_DELAY = 380;    // ms antes de ocultarse al alejarse
+const EDGE_SLACK = 28;     // margen de tolerancia mientras se espera para aparecer (px)
 
 export function renderAppIcon(app) {
   const style = settings.get('appearance.iconStyle') || 'unified';
@@ -149,6 +150,7 @@ export class Dock {
     const d = s.dock;
     this.maxScale = 1 + clamp(d.magnification, 0, 100) / 100;
     this.alwaysVisible = !!d.alwaysVisible;
+    this.revealDelay = clamp(d.revealDelay ?? 350, 0, 2000);
     const host = this.root.host;
     if (host) {
       host.dataset.theme = s.appearance.theme === 'auto'
@@ -165,20 +167,27 @@ export class Dock {
   /* ---------------- aparición ---------------- */
 
   #bindReveal() {
+    // Aparece solo si el cursor se queda un momento en el borde: al cruzar de una ventana a
+    // otra (p. ej. dos ventanas en paralelo) el cursor pasa por el borde sin detenerse.
+    const cancelReveal = () => { clearTimeout(this.revealTimer); this.revealTimer = null; };
+    const armReveal = () => {
+      if (this.visible) return;
+      if (!this.revealDelay) { this.show(); return; }
+      this.revealTimer ??= setTimeout(() => { this.revealTimer = null; this.show(); }, this.revealDelay);
+    };
     const onMove = (e) => {
       if (this.drag) return;
-      if (e.clientX <= EDGE) { this.show(); return; }
+      if (e.clientX <= EDGE) { armReveal(); return; }
+      if (this.revealTimer && e.clientX > EDGE + EDGE_SLACK) cancelReveal();
       if (!this.visible || this.alwaysVisible || this.forced || this.overlay) return;
       const r = this.shelf.getBoundingClientRect();
       const near = e.clientX < r.right + 56 && e.clientY > r.top - 80 && e.clientY < r.bottom + 80;
       if (near) clearTimeout(this.hideTimer); else this.#scheduleHide();
     };
     addEventListener('pointermove', onMove, { passive: true, capture: true });
-    // El cursor sale de la ventana por el lado izquierdo (ventana no maximizada).
-    document.addEventListener('mouseout', (e) => {
-      if (!e.relatedTarget && e.clientX <= EDGE) this.show();
-    }, { passive: true });
-    addEventListener('blur', () => { if (!this.overlay) this.#scheduleHide(600); });
+    // El cursor sale de la ventana (hacia otra app): no se muestra nada.
+    document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) cancelReveal(); }, { passive: true });
+    addEventListener('blur', () => { cancelReveal(); if (!this.overlay) this.#scheduleHide(600); });
   }
 
   show() {

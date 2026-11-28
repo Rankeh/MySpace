@@ -5,8 +5,8 @@
  *    reparte (a la web y a la app de Windows).
  *  - Escritorio: vigila cambios y los intercambia con el proceso principal de Electron.
  */
-import { env } from './env.js?v=0.8.2';
-import { getDoc, applyDoc, startTracking, setStatus } from './sync.js?v=0.8.2';
+import { env } from './env.js?v=0.8.3';
+import { getDoc, applyDoc, startTracking, setStatus } from './sync.js?v=0.8.3';
 
 let started = false;
 

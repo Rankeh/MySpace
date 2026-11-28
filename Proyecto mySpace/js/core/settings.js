@@ -1,7 +1,7 @@
 /**
  * Preferencias del usuario: valores por defecto + estado reactivo persistido.
  */
-import { storage } from './storage.js?v=0.8.2';
+import { storage } from './storage.js?v=0.8.3';
 
 export const SETTINGS_VERSION = 1;
 
@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   dock: {
     alwaysVisible: false,
     magnification: 60,        // % de ampliación máxima
+    revealDelay: 350,         // ms con el cursor en el borde antes de aparecer
     showOnWebsites: true,     // solo extensión
     blockedHosts: [],
     notify: false,            // notificación del sistema al recibir mensajes (extensión)
