@@ -1,7 +1,7 @@
 {
   "name": "myspace-desktop",
   "productName": "MySpace",
-  "version": "0.8.4",
+  "version": "0.9.0",
   "description": "MySpace para Windows: Dock global y apps en ventanas flotantes.",
   "main": "main.js",
   "private": true,

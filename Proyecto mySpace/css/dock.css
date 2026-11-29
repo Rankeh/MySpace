@@ -279,3 +279,107 @@
 :host([data-env="desktop"]) .dock-label {
   background: var(--glass-bg-strong);
 }
+
+/* =========================================================================
+   Barra lateral fija (estilo navegador): siempre visible, pegada al borde.
+   ========================================================================= */
+
+:host([data-layout="sidebar"]) {
+  --rail: 56px;
+}
+
+:host([data-layout="sidebar"]) .dock {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition: none;
+}
+
+:host([data-layout="sidebar"]) .dock-shelf {
+  box-sizing: border-box;
+  width: var(--rail);
+  height: 100%;
+  padding: 14px 0;
+  gap: 10px;
+  align-items: center;
+  border-radius: 0;
+  border: 0;
+  border-right: 1px solid var(--glass-border);
+  box-shadow: none;
+}
+
+:host([data-layout="sidebar"]:not([data-theme="light"])) .dock-shelf {
+  background: rgba(16, 16, 22, 0.72);
+}
+
+:host([data-layout="sidebar"][data-theme="light"]) .dock-shelf {
+  background: rgba(246, 246, 250, 0.82);
+}
+
+:host([data-layout="sidebar"]) .dock-list {
+  gap: 10px;
+  align-items: center;
+}
+
+:host([data-layout="sidebar"]) .dock-item,
+:host([data-layout="sidebar"]) .dock-add {
+  --size: 36px;
+}
+
+:host([data-layout="sidebar"]) .dock-add {
+  border-radius: 28%;
+}
+
+:host([data-layout="sidebar"]) .dock-sep {
+  width: 24px;
+  margin: 2px 0;
+}
+
+/* App abierta: marca vertical en el borde de la barra */
+:host([data-layout="sidebar"]) .dock-dot {
+  left: -10px;
+  width: 3px;
+  height: 14px;
+  border-radius: 0 2px 2px 0;
+  background: var(--accent, var(--text));
+}
+
+:host([data-layout="sidebar"]) .dock-item.is-running .dock-dot {
+  opacity: 1;
+}
+
+:host([data-layout="sidebar"]) .dock-item:hover .dock-dot,
+:host([data-layout="sidebar"]) .dock-item:focus-within .dock-dot {
+  opacity: 1;
+  height: 22px;
+  transform: translateY(-50%) scale(1);
+}
+
+:host([data-layout="sidebar"]) .dock-badge {
+  top: -5px;
+  right: -7px;
+  min-width: 16px;
+  height: 16px;
+  line-height: 16px;
+  font-size: 10px;
+}
+
+:host([data-layout="sidebar"]) .dock-label {
+  left: calc(100% + 18px);
+}
+
+:host([data-layout="sidebar"]) .dock-icon:hover .app-tile {
+  filter: brightness(1.12);
+}
+
+@keyframes dock-nudge {
+  0%, 100% { transform: translateX(0); }
+  35% { transform: translateX(4px); }
+}
+
+:host([data-layout="sidebar"]) .dock-item.is-bouncing .dock-icon {
+  animation: dock-nudge 420ms var(--ease);
+}

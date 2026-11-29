@@ -1,7 +1,7 @@
 /**
  * Preferencias del usuario: valores por defecto + estado reactivo persistido.
  */
-import { storage } from './storage.js?v=0.8.4';
+import { storage } from './storage.js?v=0.9.0';
 
 export const SETTINGS_VERSION = 1;
 
@@ -22,7 +22,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
     newTab: true,             // abrir enlaces en pestaña nueva
   },
   dock: {
-    alwaysVisible: false,
+    style: 'sidebar',         // 'sidebar' (barra fija en el lateral) | 'floating' (aparece al acercar el cursor)
+    alwaysVisible: false,     // solo estilo flotante
     magnification: 60,        // % de ampliación máxima
     revealDelay: 350,         // ms con el cursor en el borde antes de aparecer
     showOnWebsites: true,     // solo extensión

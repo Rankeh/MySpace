@@ -1,14 +1,14 @@
 /**
  * MySpace · página de inicio (web y pestaña nueva de la extensión).
  */
-import { settings } from './core/settings.js?v=0.8.4';
-import { initBackground, initThemeToggle } from './home/background.js?v=0.8.4';
-import { initClock } from './home/clock.js?v=0.8.4';
-import { initSearch } from './home/search.js?v=0.8.4';
-import { initCards } from './home/cards.js?v=0.8.4';
-import { initSettingsPanel } from './home/settings-panel.js?v=0.8.4';
-import { startSync } from './core/sync-client.js?v=0.8.4';
-import { mountDock } from './dock/mount.js?v=0.8.4';
+import { settings } from './core/settings.js?v=0.9.0';
+import { initBackground, initThemeToggle } from './home/background.js?v=0.9.0';
+import { initClock } from './home/clock.js?v=0.9.0';
+import { initSearch } from './home/search.js?v=0.9.0';
+import { initCards } from './home/cards.js?v=0.9.0';
+import { initSettingsPanel } from './home/settings-panel.js?v=0.9.0';
+import { startSync } from './core/sync-client.js?v=0.9.0';
+import { mountDock } from './dock/mount.js?v=0.9.0';
 
 const $ = (id) => document.getElementById(id);
 

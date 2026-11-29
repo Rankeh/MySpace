@@ -1,15 +1,15 @@
 /**
  * Panel de configuración (hoja lateral de cristal).
  */
-import { h } from '../core/dom.js?v=0.8.4';
-import { ICONS } from '../core/icons.js?v=0.8.4';
-import { env } from '../core/env.js?v=0.8.4';
-import { settings, DEFAULT_SETTINGS } from '../core/settings.js?v=0.8.4';
-import { storage } from '../core/storage.js?v=0.8.4';
-import { resetApps, loadApps, saveApps } from '../dock/apps.js?v=0.8.4';
-import { WALLPAPERS, UPLOAD_KEY, compressImage } from './background.js?v=0.8.4';
-import { STATUS_KEY } from '../core/sync.js?v=0.8.4';
-import { syncNow } from '../core/sync-client.js?v=0.8.4';
+import { h } from '../core/dom.js?v=0.9.0';
+import { ICONS } from '../core/icons.js?v=0.9.0';
+import { env } from '../core/env.js?v=0.9.0';
+import { settings, DEFAULT_SETTINGS } from '../core/settings.js?v=0.9.0';
+import { storage } from '../core/storage.js?v=0.9.0';
+import { resetApps, loadApps, saveApps } from '../dock/apps.js?v=0.9.0';
+import { WALLPAPERS, UPLOAD_KEY, compressImage } from './background.js?v=0.9.0';
+import { STATUS_KEY } from '../core/sync.js?v=0.9.0';
+import { syncNow } from '../core/sync-client.js?v=0.9.0';
 
 /** Suscripciones activas del panel abierto (se liberan al cerrarlo). */
 let subs = [];
@@ -50,6 +50,14 @@ function segmented(path, label, options) {
   paint();
   subs.push(settings.subscribe(paint));
   return h('div.s-block', {}, h('p.s-label', {}, label), group);
+}
+
+/** Ajustes que solo afectan al Dock flotante: se ocultan con la barra lateral. */
+function floatingOnly(...rows) {
+  const paint = () => rows.forEach((r) => { r.hidden = settings.get('dock.style') !== 'floating'; });
+  paint();
+  subs.push(settings.subscribe(paint));
+  return rows;
 }
 
 function section(title, ...children) {
@@ -222,9 +230,12 @@ export function initSettingsPanel(trigger, root) {
             toggle('general.newTab', 'Abrir enlaces en otra pestaña'),
           ),
           section('Dock',
-            toggle('dock.alwaysVisible', 'Mostrar siempre', 'Si está desactivado, aparece al acercar el cursor al borde izquierdo.'),
-            slider('dock.magnification', 'Ampliación de iconos', 0, 100, ' %'),
-            slider('dock.revealDelay', 'Espera al acercar el cursor', 0, 1000, ' ms', 50),
+            segmented('dock.style', 'Estilo', [['sidebar', 'Barra lateral'], ['floating', 'Flotante']]),
+            ...floatingOnly(
+              toggle('dock.alwaysVisible', 'Mostrar siempre', 'Si está desactivado, aparece al acercar el cursor al borde izquierdo.'),
+              slider('dock.magnification', 'Ampliación de iconos', 0, 100, ' %'),
+              slider('dock.revealDelay', 'Espera al acercar el cursor', 0, 1000, ' ms', 50),
+            ),
             env.hasChrome ? toggle('dock.showOnWebsites', 'Dock en todas las webs', 'Acompaña tu navegación en las páginas compatibles.') : null,
             env.hasChrome ? toggle('dock.notify', 'Avisos de mensajes', 'Notificación del sistema cuando una app del Dock tenga mensajes nuevos.') : null,
             env.hasChrome && blocked.length

@@ -1514,3 +1514,13 @@ body:not(.is-loading) .card {
     display: none;
   }
 }
+
+/* ---------- v0.9: Dock como barra lateral fija: la página deja su hueco ---------- */
+html[data-dock-layout="sidebar"] body {
+  box-sizing: border-box;
+  padding-left: var(--dock-rail, 56px);
+}
+
+html[data-dock-layout="sidebar"] .topbar {
+  left: var(--dock-rail, 56px);
+}

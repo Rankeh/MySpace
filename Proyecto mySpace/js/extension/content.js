@@ -57,7 +57,7 @@
     queue = queue.then(async () => {
       try {
         if (allowed(s) && !handle) {
-          const { mountDock } = await import(chrome.runtime.getURL('js/dock/mount.js?v=0.8.4'));
+          const { mountDock } = await import(chrome.runtime.getURL('js/dock/mount.js?v=0.9.0'));
           handle = await mountDock();
         } else if (!allowed(s) && handle) {
           handle.unmount();
