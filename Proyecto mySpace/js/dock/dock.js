@@ -6,16 +6,16 @@
  * - Reordenar arrastrando, quitar arrastrando fuera (con "Deshacer"), menú contextual y diálogo de edición.
  * - Posición fija dentro de un Shadow DOM: nunca desplaza el contenido de la página.
  */
-import { h, clamp, uid, normalizeURL, hostOf, monogram } from '../core/dom.js?v=0.9.1';
-import { ICONS, APP_GLYPHS } from '../core/icons.js?v=0.9.1';
-import { renderThemedTile } from '../core/brand-icons.js?v=0.9.1';
-import { env, faviconURL, prefersReducedMotion } from '../core/env.js?v=0.9.1';
-import { settings } from '../core/settings.js?v=0.9.1';
-import { storage } from '../core/storage.js?v=0.9.1';
-import { loadApps, saveApps, subscribeApps, APP_MODES, APP_PRESETS, RUNTIME_KEY, EMPTY_RUNTIME, defaultSize } from './apps.js?v=0.9.1';
-import { launch, openInTab, windowAction, webRunning, managed } from './launcher.js?v=0.9.1';
-import { WindowManager } from '../windows/window-manager.js?v=0.9.1';
-import { setPageShift } from './page-shift.js?v=0.9.1';
+import { h, clamp, uid, normalizeURL, hostOf, monogram } from '../core/dom.js?v=0.9.2';
+import { ICONS, APP_GLYPHS } from '../core/icons.js?v=0.9.2';
+import { renderThemedTile } from '../core/brand-icons.js?v=0.9.2';
+import { env, faviconURL, prefersReducedMotion } from '../core/env.js?v=0.9.2';
+import { settings } from '../core/settings.js?v=0.9.2';
+import { storage } from '../core/storage.js?v=0.9.2';
+import { loadApps, saveApps, subscribeApps, APP_MODES, APP_PRESETS, RUNTIME_KEY, EMPTY_RUNTIME, defaultSize } from './apps.js?v=0.9.2';
+import { launch, openInTab, windowAction, webRunning, managed } from './launcher.js?v=0.9.2';
+import { WindowManager } from '../windows/window-manager.js?v=0.9.2';
+import { setPageShift } from './page-shift.js?v=0.9.2';
 
 const BASE = 46;           // tamaño base del icono (px)
 const RANGE = 150;         // radio de influencia de la ampliación (px)

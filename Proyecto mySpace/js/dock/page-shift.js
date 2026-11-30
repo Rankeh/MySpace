@@ -28,8 +28,10 @@ function fixFixed() {
   for (const el of document.body.getElementsByTagName('*')) {
     if (el.tagName === 'MYSPACE-DOCK') continue;
     const cs = getComputedStyle(el);
-    if (cs.position !== 'fixed') continue;
+    if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
     const r = el.getBoundingClientRect();
+    if (fixOverflow(el, r, vw)) continue;
+    if (cs.position !== 'fixed') continue;
     // Invisible, fuera de pantalla (cajón cerrado) o ya a la derecha de la barra.
     if (!r.width || !r.height || r.right <= 0 || r.left >= width - 1) continue;
     if (cs.left === 'auto') continue; // anclado a la derecha: no lo toca
@@ -45,12 +47,29 @@ function fixFixed() {
   }
 }
 
-const schedule = () => { if (!timer) timer = setTimeout(fixFixed, 250); };
+/**
+ * Menús y paneles que la web coloca con coordenadas de pantalla (p. ej. el panel de
+ * apps de Google) quedan desplazados dos veces por el margen y se salen por la derecha
+ * como mucho el ancho de la barra: se devuelven a su sitio con `translate`.
+ */
+function fixOverflow(el, r, vw) {
+  const over = r.right - vw;
+  if (over <= 1 || over > width + 2 || r.left < width || r.width >= vw - width) return false;
+  if (!shifted.has(el)) shifted.set(el, { left: prop(el, 'left'), width: prop(el, 'width') });
+  const saved = shifted.get(el);
+  saved.translate ??= prop(el, 'translate');
+  const cur = parseFloat(el.style.translate) || 0;
+  el.style.setProperty('translate', `${cur - Math.ceil(over)}px 0`, 'important');
+  return true;
+}
+
+const schedule = () => { if (!timer) timer = setTimeout(fixFixed, 120); };
 
 function restoreAll() {
   for (const [el, saved] of shifted) {
     restoreProp(el, 'left', saved.left);
     restoreProp(el, 'width', saved.width);
+    if (saved.translate) restoreProp(el, 'translate', saved.translate);
   }
   shifted.clear();
 }
