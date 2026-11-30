@@ -1,15 +1,15 @@
 /**
  * Panel de configuración (hoja lateral de cristal).
  */
-import { h } from '../core/dom.js?v=0.9.0';
-import { ICONS } from '../core/icons.js?v=0.9.0';
-import { env } from '../core/env.js?v=0.9.0';
-import { settings, DEFAULT_SETTINGS } from '../core/settings.js?v=0.9.0';
-import { storage } from '../core/storage.js?v=0.9.0';
-import { resetApps, loadApps, saveApps } from '../dock/apps.js?v=0.9.0';
-import { WALLPAPERS, UPLOAD_KEY, compressImage } from './background.js?v=0.9.0';
-import { STATUS_KEY } from '../core/sync.js?v=0.9.0';
-import { syncNow } from '../core/sync-client.js?v=0.9.0';
+import { h } from '../core/dom.js?v=0.9.1';
+import { ICONS } from '../core/icons.js?v=0.9.1';
+import { env } from '../core/env.js?v=0.9.1';
+import { settings, DEFAULT_SETTINGS } from '../core/settings.js?v=0.9.1';
+import { storage } from '../core/storage.js?v=0.9.1';
+import { resetApps, loadApps, saveApps } from '../dock/apps.js?v=0.9.1';
+import { WALLPAPERS, UPLOAD_KEY, compressImage } from './background.js?v=0.9.1';
+import { STATUS_KEY } from '../core/sync.js?v=0.9.1';
+import { syncNow } from '../core/sync-client.js?v=0.9.1';
 
 /** Suscripciones activas del panel abierto (se liberan al cerrarlo). */
 let subs = [];
@@ -58,6 +58,13 @@ function floatingOnly(...rows) {
   paint();
   subs.push(settings.subscribe(paint));
   return rows;
+}
+
+function sidebarOnly(row) {
+  const paint = () => { row.hidden = settings.get('dock.style') === 'floating'; };
+  paint();
+  subs.push(settings.subscribe(paint));
+  return row;
 }
 
 function section(title, ...children) {
@@ -236,6 +243,7 @@ export function initSettingsPanel(trigger, root) {
               slider('dock.magnification', 'Ampliación de iconos', 0, 100, ' %'),
               slider('dock.revealDelay', 'Espera al acercar el cursor', 0, 1000, ' ms', 50),
             ),
+            env.hasChrome ? sidebarOnly(toggle('dock.pushContent', 'Apartar el contenido de las webs', 'La web se desplaza para dejar sitio a la barra y no queda nada tapado.')) : null,
             env.hasChrome ? toggle('dock.showOnWebsites', 'Dock en todas las webs', 'Acompaña tu navegación en las páginas compatibles.') : null,
             env.hasChrome ? toggle('dock.notify', 'Avisos de mensajes', 'Notificación del sistema cuando una app del Dock tenga mensajes nuevos.') : null,
             env.hasChrome && blocked.length

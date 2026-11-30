@@ -6,20 +6,22 @@
  * - Reordenar arrastrando, quitar arrastrando fuera (con "Deshacer"), menú contextual y diálogo de edición.
  * - Posición fija dentro de un Shadow DOM: nunca desplaza el contenido de la página.
  */
-import { h, clamp, uid, normalizeURL, hostOf, monogram } from '../core/dom.js?v=0.9.0';
-import { ICONS, APP_GLYPHS } from '../core/icons.js?v=0.9.0';
-import { renderThemedTile } from '../core/brand-icons.js?v=0.9.0';
-import { env, faviconURL, prefersReducedMotion } from '../core/env.js?v=0.9.0';
-import { settings } from '../core/settings.js?v=0.9.0';
-import { storage } from '../core/storage.js?v=0.9.0';
-import { loadApps, saveApps, subscribeApps, APP_MODES, APP_PRESETS, RUNTIME_KEY, EMPTY_RUNTIME, defaultSize } from './apps.js?v=0.9.0';
-import { launch, openInTab, windowAction, webRunning, managed } from './launcher.js?v=0.9.0';
-import { WindowManager } from '../windows/window-manager.js?v=0.9.0';
+import { h, clamp, uid, normalizeURL, hostOf, monogram } from '../core/dom.js?v=0.9.1';
+import { ICONS, APP_GLYPHS } from '../core/icons.js?v=0.9.1';
+import { renderThemedTile } from '../core/brand-icons.js?v=0.9.1';
+import { env, faviconURL, prefersReducedMotion } from '../core/env.js?v=0.9.1';
+import { settings } from '../core/settings.js?v=0.9.1';
+import { storage } from '../core/storage.js?v=0.9.1';
+import { loadApps, saveApps, subscribeApps, APP_MODES, APP_PRESETS, RUNTIME_KEY, EMPTY_RUNTIME, defaultSize } from './apps.js?v=0.9.1';
+import { launch, openInTab, windowAction, webRunning, managed } from './launcher.js?v=0.9.1';
+import { WindowManager } from '../windows/window-manager.js?v=0.9.1';
+import { setPageShift } from './page-shift.js?v=0.9.1';
 
 const BASE = 46;           // tamaño base del icono (px)
 const RANGE = 150;         // radio de influencia de la ampliación (px)
 const EDGE = 10;           // distancia al borde que revela el Dock (px)
 const HIDE_DELAY = 380;    // ms antes de ocultarse al alejarse
+const RAIL = 56;           // ancho de la barra lateral (igual que --rail en dock.css)
 const EDGE_SLACK = 28;     // margen de tolerancia mientras se espera para aparecer (px)
 
 export function renderAppIcon(app) {
@@ -164,7 +166,9 @@ export class Dock {
       host.style.setProperty('--blur', `${s.appearance.glass}px`);
       host.dataset.layout = this.sidebar ? 'sidebar' : 'floating';
     }
-    // En la página de inicio de MySpace la barra reserva su espacio (en otras webs se superpone).
+    // En otras webs, el contenido se aparta para no quedar tapado por la barra.
+    if (this.context === 'content') setPageShift(this.sidebar && d.pushContent !== false ? RAIL : 0);
+    // En la página de inicio de MySpace la barra reserva su espacio con CSS.
     if (this.context !== 'content' && this.context !== 'desktop') {
       document.documentElement.dataset.dockLayout = this.sidebar ? 'sidebar' : 'floating';
     }
