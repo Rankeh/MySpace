@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "MySpace",
   "short_name": "MySpace",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "Tu espacio de trabajo personal: página de inicio premium y un Dock que te acompaña en todas las webs.",
   "minimum_chrome_version": "116",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArfctO/Bp5pNYTuiNVXebgPNw6/WbtPspqM5Fmj9ZAK1cHKQ0BcjKJt/s9tW6sjYUsUmpJKF0Gje9yzQ+b6iTFb4w56kknl6gWIQz5Ua2FxyoE8+wg7RK24t1JV+Of9d2ojB+/C8w2kmpCiGCaS09txRPtRogy69JdMBOmWeMcYh1nMmj+qV0l8HNUpWGLbH9Po9ui7SQCTb8ylA/8/V2stEePZ9z7GJBbnJd9VIxSPwuXb4hu9Hc3qVpeUTxDK/BZBDZode732sTY0vVI6ixXzhFpnuFlXScTUShnccUtyIqeyOQ76/eWpfvysbpGShYjY6fyON5/26ab43A/SpAZQIDAQAB",

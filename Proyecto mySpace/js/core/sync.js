@@ -10,9 +10,9 @@
  *
  * Documento: { [sección]: { t: marca de tiempo, v: valor } }
  */
-import { storage } from './storage.js?v=0.9.2';
-import { DEFAULT_SETTINGS } from './settings.js?v=0.9.2';
-import { DEFAULT_APPS } from '../dock/apps.js?v=0.9.2';
+import { storage } from './storage.js?v=0.9.3';
+import { DEFAULT_SETTINGS } from './settings.js?v=0.9.3';
+import { DEFAULT_APPS } from '../dock/apps.js?v=0.9.3';
 
 export const SYNC_PORT = 47821;
 export const STATUS_KEY = 'sync.status';

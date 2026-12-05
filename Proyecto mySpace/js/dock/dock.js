@@ -6,21 +6,25 @@
  * - Reordenar arrastrando, quitar arrastrando fuera (con "Deshacer"), menú contextual y diálogo de edición.
  * - Posición fija dentro de un Shadow DOM: nunca desplaza el contenido de la página.
  */
-import { h, clamp, uid, normalizeURL, hostOf, monogram } from '../core/dom.js?v=0.9.2';
-import { ICONS, APP_GLYPHS } from '../core/icons.js?v=0.9.2';
-import { renderThemedTile } from '../core/brand-icons.js?v=0.9.2';
-import { env, faviconURL, prefersReducedMotion } from '../core/env.js?v=0.9.2';
-import { settings } from '../core/settings.js?v=0.9.2';
-import { storage } from '../core/storage.js?v=0.9.2';
-import { loadApps, saveApps, subscribeApps, APP_MODES, APP_PRESETS, RUNTIME_KEY, EMPTY_RUNTIME, defaultSize } from './apps.js?v=0.9.2';
-import { launch, openInTab, windowAction, webRunning, managed } from './launcher.js?v=0.9.2';
-import { WindowManager } from '../windows/window-manager.js?v=0.9.2';
-import { setPageShift } from './page-shift.js?v=0.9.2';
+import { h, clamp, uid, normalizeURL, hostOf, monogram } from '../core/dom.js?v=0.9.3';
+import { ICONS, APP_GLYPHS } from '../core/icons.js?v=0.9.3';
+import { renderThemedTile } from '../core/brand-icons.js?v=0.9.3';
+import { env, faviconURL, prefersReducedMotion } from '../core/env.js?v=0.9.3';
+import { settings } from '../core/settings.js?v=0.9.3';
+import { storage } from '../core/storage.js?v=0.9.3';
+import { loadApps, saveApps, subscribeApps, APP_MODES, APP_PRESETS, RUNTIME_KEY, EMPTY_RUNTIME, defaultSize } from './apps.js?v=0.9.3';
+import { launch, openInTab, windowAction, webRunning, managed } from './launcher.js?v=0.9.3';
+import { WindowManager } from '../windows/window-manager.js?v=0.9.3';
+import { setPageShift } from './page-shift.js?v=0.9.3';
 
 const BASE = 46;           // tamaño base del icono (px)
 const RANGE = 150;         // radio de influencia de la ampliación (px)
 const EDGE = 10;           // distancia al borde que revela el Dock (px)
 const HIDE_DELAY = 380;    // ms antes de ocultarse al alejarse
+// Webs que dibujan su contenido y calculan la posición del ratón sin contar el desplazamiento
+// de la página (Docs, Hojas de cálculo, Presentaciones): ahí la barra no aparta el contenido,
+// se queda plegada en una franja fina y se abre al pasar el ratón.
+const NO_SHIFT_HOSTS = ['docs.google.com'];
 const RAIL = 56;           // ancho de la barra lateral (igual que --rail en dock.css)
 const EDGE_SLACK = 28;     // margen de tolerancia mientras se espera para aparecer (px)
 
@@ -167,7 +171,12 @@ export class Dock {
       host.dataset.layout = this.sidebar ? 'sidebar' : 'floating';
     }
     // En otras webs, el contenido se aparta para no quedar tapado por la barra.
-    if (this.context === 'content') setPageShift(this.sidebar && d.pushContent !== false ? RAIL : 0);
+    if (this.context === 'content') {
+      const push = this.sidebar && d.pushContent !== false;
+      const compact = push && NO_SHIFT_HOSTS.includes(location.hostname);
+      if (host) host.toggleAttribute('data-compact', compact);
+      setPageShift(push && !compact ? RAIL : 0);
+    }
     // En la página de inicio de MySpace la barra reserva su espacio con CSS.
     if (this.context !== 'content' && this.context !== 'desktop') {
       document.documentElement.dataset.dockLayout = this.sidebar ? 'sidebar' : 'floating';

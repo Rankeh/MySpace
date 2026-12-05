@@ -10,8 +10,8 @@
  *     Es información que el propio sitio publica; no se inyecta código en WhatsApp Web ni se
  *     usan APIs no oficiales.
  */
-import { DEFAULT_APPS, matchesApp, unreadFromTitle, windowProfile } from '../dock/apps.js?v=0.9.2';
-import { getDoc, applyDoc, setStatus, SYNC_PORT } from '../core/sync.js?v=0.9.2';
+import { DEFAULT_APPS, matchesApp, unreadFromTitle, windowProfile } from '../dock/apps.js?v=0.9.3';
+import { getDoc, applyDoc, setStatus, SYNC_PORT } from '../core/sync.js?v=0.9.3';
 
 const K = {
   apps: 'myspace.dock.apps',

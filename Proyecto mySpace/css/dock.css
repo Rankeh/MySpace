@@ -383,3 +383,22 @@
 :host([data-layout="sidebar"]) .dock-item.is-bouncing .dock-icon {
   animation: dock-nudge 420ms var(--ease);
 }
+
+/* Barra plegada (webs donde no se puede apartar el contenido, p. ej. Google Docs):
+   queda una franja fina en el borde; se despliega al pasar el ratón por encima. */
+:host([data-layout="sidebar"][data-compact]) .dock {
+  transform: translateX(calc(6px - var(--rail)));
+  transition: transform 220ms var(--ease) 320ms;
+}
+
+:host([data-layout="sidebar"][data-compact]) .dock:hover,
+:host([data-layout="sidebar"][data-compact]) .dock:focus-within,
+:host([data-layout="sidebar"][data-compact]) .dock.has-overlay,
+:host([data-layout="sidebar"][data-compact]) .dock.is-sorting {
+  transform: none;
+  transition-delay: 90ms;
+}
+
+:host([data-layout="sidebar"][data-compact]) .dock-shelf {
+  box-shadow: 6px 0 18px -10px rgba(0, 0, 0, 0.45);
+}

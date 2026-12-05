@@ -3,8 +3,8 @@
  * transparente siempre encima. Solo captura el ratón cuando está sobre el Dock (o sobre un
  * menú/diálogo suyo); el resto de la franja deja pasar los clics al escritorio.
  */
-import { mountDock } from '../../js/dock/mount.js?v=0.9.2';
-import { settings } from '../../js/core/settings.js?v=0.9.2';
+import { mountDock } from '../../js/dock/mount.js?v=0.9.3';
+import { settings } from '../../js/core/settings.js?v=0.9.3';
 
 const HOST = 'MYSPACE-DOCK';
 let ignoring = true;
