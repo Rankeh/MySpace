@@ -385,20 +385,36 @@
 }
 
 /* Barra plegada (webs donde no se puede apartar el contenido, p. ej. Google Docs):
-   queda una franja fina en el borde; se despliega al pasar el ratón por encima. */
+   asoma una pestaña con asa en el borde; se abre al llevar el ratón al borde izquierdo. */
 :host([data-layout="sidebar"][data-compact]) .dock {
-  transform: translateX(calc(6px - var(--rail)));
-  transition: transform 220ms var(--ease) 320ms;
+  transform: translateX(calc(10px - var(--rail)));
+  transition: transform 220ms var(--ease);
 }
 
-:host([data-layout="sidebar"][data-compact]) .dock:hover,
-:host([data-layout="sidebar"][data-compact]) .dock:focus-within,
-:host([data-layout="sidebar"][data-compact]) .dock.has-overlay,
-:host([data-layout="sidebar"][data-compact]) .dock.is-sorting {
+:host([data-layout="sidebar"][data-compact]) .dock.is-visible,
+:host([data-layout="sidebar"][data-compact]) .dock.has-overlay {
   transform: none;
-  transition-delay: 90ms;
 }
 
 :host([data-layout="sidebar"][data-compact]) .dock-shelf {
+  position: relative;
   box-shadow: 6px 0 18px -10px rgba(0, 0, 0, 0.45);
+}
+
+:host([data-layout="sidebar"][data-compact]) .dock-shelf::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  width: 4px;
+  height: 44px;
+  margin-top: -22px;
+  border-radius: 2px;
+  background: var(--accent, #0a84ff);
+  opacity: 0.85;
+  transition: opacity 160ms var(--ease);
+}
+
+:host([data-layout="sidebar"][data-compact]) .dock.is-visible .dock-shelf::after {
+  opacity: 0;
 }

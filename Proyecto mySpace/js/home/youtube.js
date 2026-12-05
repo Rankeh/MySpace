@@ -8,9 +8,9 @@
  * - "Fachada" ligera: hasta pulsar reproducir solo se muestra la miniatura.
  * - Cola de vídeos, controles propios, progreso, volumen, directos y reanudación.
  */
-import { h } from '../core/dom.js?v=0.9.3';
-import { ICONS } from '../core/icons.js?v=0.9.3';
-import { settings } from '../core/settings.js?v=0.9.3';
+import { h } from '../core/dom.js?v=0.9.4';
+import { ICONS } from '../core/icons.js?v=0.9.4';
+import { settings } from '../core/settings.js?v=0.9.4';
 
 const ORIGIN_EMBED = 'https://www.youtube-nocookie.com';
 const RETIRED_DEFAULTS = ['jfKfPfyJRdk']; // vídeo por defecto de la primera versión (ya no disponible)

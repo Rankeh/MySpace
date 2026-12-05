@@ -2,7 +2,7 @@
  * Buscador de Google. Si se escribe una URL, navega directamente a ella.
  * Atajo: "/" enfoca el buscador desde cualquier punto de la página.
  */
-import { ICONS } from '../core/icons.js?v=0.9.3';
+import { ICONS } from '../core/icons.js?v=0.9.4';
 
 const looksLikeURL = (q) => /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(q) && !/\s/.test(q);
 
